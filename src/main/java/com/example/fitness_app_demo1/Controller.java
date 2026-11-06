@@ -105,6 +105,20 @@ public class Controller {
 
     }
 
+//-----------Registration listeners---------------------------
+    public void regListeners() {
+        regView.getClearB().setOnAction(e -> {      //handle clear button
+            regView.clear();
+        });
+
+        regView.getSubmitB().setOnAction(e -> {
+            //get inputs and validate
+            //create user object and set this.user
+            //add to map
+        });
+
+    }
+
 
 
 //-----------Switch views---------------------------
@@ -130,7 +144,7 @@ public class Controller {
     public void switchToRegistration() {
         regView = new Registration();       //Create new reg view
         scene.setRoot(regView.getRootNode());
-        //regListeners()....
+        regListeners();                     //Attach listeners/trigger
         Platform.runLater(() -> regView.getRootNode().requestFocus());  //Retain focus on root pane
     }
 
@@ -295,7 +309,7 @@ public class Controller {
         return new DailyLog(user, date, weight, steps, cals);       //return log without activity
     }
 
-
+//***************move to dashboard class******************
     //clear add log fields
     public void clearAddLog() {
         dbView.getLogDatePicker().setValue(LocalDate.now());

@@ -41,8 +41,8 @@ public class Registration {
 
     //submit button on bottom row
     HBox bottomRow = new HBox(10);
-    Button submit;
-    Button clear;
+    private Button submitB;
+    private Button clearB;
 
 
     //constructor
@@ -63,8 +63,9 @@ public class Registration {
     //Getters-------------------------
 
     public ScrollPane getRootNode() {return this.root; }    //return root
-
-
+    public List<FormRow> getFormRows() {return this.formRows; } //return the form controls
+    public Button getSubmitB() {return this.submitB; }
+    public Button getClearB() {return this.clearB; }
 
     //------------------------------------
 
@@ -118,14 +119,14 @@ public class Registration {
 
     //bottom row with submit button
     public void buildBottomBar(int row) {
-        submit = new Button("Submit");      //Create submit button
-        submit.setStyle("-fx-border-radius: 15;" +"-fx-background-radius: 15;" + "-fx-font-size: 14;" +
+        submitB = new Button("Submit");      //Create submit button
+        submitB.setStyle("-fx-border-radius: 15;" +"-fx-background-radius: 15;" + "-fx-font-size: 14;" +
                 "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-font-weight: 600;" + "-fx-padding: 6 12");
-        clear = new Button("Clear");        //clear button
-        clear.setStyle("-fx-border-radius: 15;" +"-fx-background-radius: 15;" + "-fx-font-size: 14;" +
+        clearB = new Button("Clear");        //clear button
+        clearB.setStyle("-fx-border-radius: 15;" +"-fx-background-radius: 15;" + "-fx-font-size: 14;" +
                 "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-font-weight: 600;" + "-fx-padding: 6 12");
 
-        bottomRow.getChildren().addAll(clear, submit);      //add both buttons to hbox
+        bottomRow.getChildren().addAll(clearB, submitB);      //add both buttons to hbox
         bottomRow.setAlignment(Pos.CENTER_RIGHT);        //center-left in the third column
         grid.add(bottomRow, 1, row);            //place hbox in column 1 with buttons
         GridPane.setColumnSpan(bottomRow, 2);       //Span hbox col 1 & 2
@@ -142,6 +143,14 @@ public class Registration {
 
         for (int i=0; i < 3 ; i++) {        //add elements to the given row [label: TextField (error)]
             grid.add(controls.get(i),i, row);
+        }
+    }
+
+    public void clear() {       //clear all fields
+        for (FormRow row : this.formRows ) {
+            if(row.field() instanceof TextInputControl text)
+                text.clear();      //clear field and error label
+            ((Label) row.erLabel()).setText("");
         }
     }
 }

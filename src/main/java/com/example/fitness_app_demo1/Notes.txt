@@ -8,6 +8,20 @@ User:
 Notes -
     Need to create a birthdate field.
 
+UserMap:
+Notes - uses hashmap for easy lookups
+    map.put(key, value)         - add
+    map.get(key)                - get value or null
+    map.containsKey(key)        - check if key is present
+    map.remove(key)             - remove entry
+    map.size()                  - return size
+    map.clear()                 - clear map
+
+    map.keySet()                - returns a set of keys
+    map.values()                - returns Collection of values
+    map.entrySet()              - return set of key-value pairs
+        entry.getKey(), entry.getValue()
+
 Registration:
 Notes -
     Create combobox for gender selection

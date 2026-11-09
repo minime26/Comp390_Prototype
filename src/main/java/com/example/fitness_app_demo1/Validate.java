@@ -12,19 +12,57 @@ Date        Name        Edits
 
 public final class Validate {
     //regex
-    private static final String USERNAME_REGEX = "^[a-zA-Z0-9_]{4,20}$";
-    private static final String PASS_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[\\._!$#@&%])" +
+    public static final String USERNAME_REGEX = "^[a-zA-Z0-9_]{4,20}$";
+    public static final String PASS_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[\\._!$#@&%])" +
                                                        "[\\._!$#@&%a-zA-Z\\d]{8,20}$";
-    private static final String NAME_REGEX = "^[a-zA-Z-]+$";
+    public static final String NAME_REGEX = "^[a-zA-Z-]+$";
 
 
 
     //private constructor
     private Validate() {}
 
-//Registration validator-------------------------
-    public boolean isRegValid(String username) {
-        if (username)
+
+    public static boolean validUsername(String username) {
+        return username != null && username.matches(USERNAME_REGEX);
     }
+
+    public static boolean validPassword(String password) {
+        return password != null && password.matches(PASS_REGEX);
+    }
+
+    public static boolean validName(String name) {
+        return name != null && name.matches(NAME_REGEX);
+    }
+
+    public static boolean isCurrentUser(String username, UserMap map) {
+        return map.isUser(username);
+    }
+
+    public static boolean isCurrentUser(User user, UserMap map) {
+        return map.isUser(user);
+    }
+
+    public static boolean isValidAge(int age) {
+        return age >= 12;
+    }
+
+    public static boolean isValidHeight(int height) {
+        return height >= 24 && height <= 84;
+    }
+
+    public static boolean isValidWeight(double w) {
+        return w >= 50;
+    }
+
+    //check if pass == user.pass
+    public static boolean authenticate(User user, String password) {
+        return user.getPassword().equals(password);
+    }
+
+
+
+
+
 
 }

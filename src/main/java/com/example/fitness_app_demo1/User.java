@@ -14,6 +14,8 @@ Date        Name        Edits
 10/12       Mo          Added methods to get first/last log and progress dynamically
 10/17       Mo          Added toString
 10/25       Mo          Added password field and getters/setters for it
+11/8        Mo          Added enum for gender
+                        changed height type to int
 
 
  */
@@ -24,13 +26,25 @@ public class User {
     private final String userName;
     private final LocalDate regDate;
 
+    //Enum for Gender
+    public enum Gender{
+        MALE("Male"), FEMALE("Female"),
+            PREFER_NOT_TO_ANSWER("Prefer not to answer");
+        private final String gender;
+
+        Gender(String g) { this.gender = g;}
+
+        public String toString() {return gender; }
+    }
+    private Gender gender;                      //Male, female, prefer-not-to-answer
+
     //Attributes - mutable
     private String pass;
     private String fName;                       //First name
     private String lName;                       //Last name
     private int age;
-    private String gender;                      //Male, female, prefer-not-to-answer (ignore case)
-    private double height;                      //inches
+
+    private int height;                      //inches
 
     private double startWeight;                 //Starting weight (lbs)
     private double targetWeight;                //Goal
@@ -40,7 +54,7 @@ public class User {
 
     //----------Primary Constructor - takes regDate
     public User(String userName, LocalDate regDate, String fName, String lName, int age,
-                String gender, double height, double startWeight, double targetWeight)
+                Gender gender, int height, double startWeight, double targetWeight)
     {
         this.userName = userName; this.regDate = regDate;       //Assign immutable
 
@@ -52,7 +66,7 @@ public class User {
     }
     //----------Secondary Constructor - sets regDate to the current day
     public User(String userName, String fName, String lName, int age,
-                String gender, double height, double startWeight, double targetWeight)
+                Gender gender, int height, double startWeight, double targetWeight)
     {
         this(userName, LocalDate.now() , fName, lName, age, gender,height ,startWeight , targetWeight);
     }
@@ -65,8 +79,8 @@ public class User {
         this.pass = p;
 
     }
-    public void setGender(String gender) {        //Gender name
-        if(gender == null || !List.of("male", "female", "prefer not to answer").contains(gender.toLowerCase().trim()))
+    public void setGender(Gender gender) {        //Gender name
+        if(gender == null)
             throw new IllegalArgumentException("Invalid gender option.");                       //Throw exception if selection is out of scope.
         this.gender = gender;
     }
@@ -89,7 +103,7 @@ public class User {
         this.age = age;
     }
 
-    public void setHeight(double inches) {
+    public void setHeight(int inches) {
         if(inches<36)                           //Implicit floor for height is 3ft
             throw new IllegalArgumentException("Invalid height entry.");
         this.height = inches;
@@ -123,7 +137,7 @@ public class User {
     public String fName() {return this.fName; }
     public String getlName() {return this.lName; }
 
-    public String getGender() {return this.gender; }
+    public String getGender() {return this.gender.toString(); }
     public int getAge() {return this.age; }
     public double getHeight() {return this.height; }
     public double getCurrWeight() {return this.currWeight; }

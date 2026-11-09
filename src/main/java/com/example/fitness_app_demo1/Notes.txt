@@ -1,6 +1,7 @@
 Date    Comments
 ====    =============================
 10/25   Yet to add edit/add log capability.
+11/8    Working on adding getter methods to UserManager.
 
 
 
@@ -88,3 +89,9 @@ deleteUser(String username): boolean       //Deletes user mapped to the username
 deleteUser(User user): boolean             //Deletes the user from the map
 addLogToUser(User user, DailyLog log): void
 
+
+
+//------Future UI progress tracking-----
+    Account view - barchart to compare different goals
+    Profile view - progress chart to show progress of current goal
+    User will hold a list of goals for historical data

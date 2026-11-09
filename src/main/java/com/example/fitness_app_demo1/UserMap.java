@@ -53,13 +53,17 @@ public class UserMap {
         return userMap.putIfAbsent(username.toLowerCase().trim(), user) == null;        //returns null if success or User if username is taken
     }       //check isUser(User) when validating since map allows duplicate values
 
-    public boolean remove(String username) {        //remove user
-        if (username == null) return false;
-        return !(userMap.remove(username.toLowerCase().trim()) == null);
+
+    public User remove(String username) {        //remove user
+        if (username == null)
+            throw new IllegalArgumentException("Username cannot be null.");
+        return userMap.remove(username.toLowerCase().trim());   //return null if not found
     }
 
-    public boolean remove(User user) {        //remove user
-        if (user == null) return false;
+
+    public User remove(User user) {        //remove user or //return null if not found
+        if (user == null)
+            throw new IllegalArgumentException("User cannot be null.");
         String username = user.getUserName();
         return remove(username);
     }

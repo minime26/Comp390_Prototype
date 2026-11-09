@@ -8,9 +8,10 @@ Date        Name        Edits
 10/26       Mo          Added accessors and mutators
 
  */
-/*
+
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 public class UserManager {
     //Attributes
@@ -22,53 +23,20 @@ public class UserManager {
 
     }
 
-//---------Validation Methods------------------------
-    public boolean isCurrentUser(String username) throws Exception {    //Checks if username is registered
-        if (username == null)
-            throw new IllegalArgumentException("Username cannot be null.");
-        username = username.trim().toLowerCase();                   //normalize username
-        if(!userMap.userInMap(username))
-            return false;
-        return true;
-    }
 
-    public boolean isCurrentUser(User user) {   //Check if user is registered
-        if (user == null)
-            throw new IllegalArgumentException("User cannot be null.");
-        return userMap.getAllUsers.contains(user);
-    }
-
-    public boolean isPassMatch(String enteredPass, User user) {         //checks password
-        if (enteredPass == null || user == null)
-            throw new IllegalArgumentException("Password and user cannot be null.");
-        if (enteredPass.isBlank())
-            throw new IllegalArgumentException("Password cannot be blank.");
-        return user.getPassword().equals(enteredPass);
-    }
-
-    public User authenticate(String username, String password) throws Exception {
-        User user = getUser(username);      //Get user with the specified username
-        if(!isPassMatch(username, user))    //Check if password matches
-            throw new IllegalArgumentException("Username or password does not match.");
-        return user;
-    }
 
 
 //---------Access methods------------------------
-    public User getUser(String username) throws Exception { //get user if username matches one
+    public User getUser(String username) { //get user if username matches one
         if (username == null)
             throw new IllegalArgumentException("Username cannot be null.");
-        if(!isCurrentUser(username))
+        User user = userMap.getUser(username);
+        if(user == null)
             throw new IllegalArgumentException("Username does not exist.");
-        return userMap.getUser(username);       //Return user
+        return user;       //Return user
     }
 
-    public ArrayList<User> getAllUsers() {     //get all users
-        ArrayList<User> users = userMap.getAllUsers();
-        if (users.isEmpty())
-            throw new IllegalArgumentException("There are no registered users.");   //Chcek for empty list
-        return userMap.getAllUsers();       //Return a list containing all registered users
-    }
+
 
     public ArrayList<DailyLog> getLogs(User user, LocalDate date) { //get logs from the date
         if (user == null || date == null)       //Check null
@@ -88,31 +56,89 @@ public class UserManager {
         return logs;
     }
 
+    public List<String> getUserNames() {
+        ArrayList<String> usernames = (ArrayList<String>) userMap.getUsersnameList();
+        if (usernames.isEmpty())
+            throw new IllegalArgumentException("There are currently no registered users.");
+        return usernames;
+    }
+
+    public ArrayList<User> getAllUsers() {     //get all users
+        ArrayList<User> users = (ArrayList<User>) userMap.getUserList();
+        if (users.isEmpty())
+            throw new IllegalArgumentException("There are currently no registered users.");   //Chcek for empty list
+        return users;       //Return a list containing all registered users
+    }
+
 //---------------Mutators----------------------------------
 
-    public boolean addUser(User user) {
-        if(isCurrentUser(user))
+    public User add(String username, User user) {
+        if(!isCurrentUser(user))    //check if user object exists
             throw new IllegalArgumentException("User already exists.");
-        userMap.add(user);
-        return true;
+        if(!userMap.add(username, user))
+            throw new IllegalArgumentException("The username is not available.");
+        return user;
     }
 
-    public boolean addLog(User user, DailyLog log) {
-        if (log == null)
-            throw new IllegalArgumentException("User and log cannot be null.");
-        if(!isCurrentUser(user))
-           throw new IllegalArgumentException("This is not a registered user.");
-
-        user.addLog(log);
-        return true;
+    public User remove(String username) throws IllegalArgumentException{   //from getUser
+        User user = userMap.remove(username);
+        if (user==null)
+            throw new IllegalArgumentException("The username does not exist.");
+        return user;
     }
 
-    public boolean addLog(String user, DailyLog log) {
-
-
+    public User remove(User user) {
+        User u = userMap.remove(user);
+        if (u == null)
+            throw new IllegalArgumentException("The user does not exist.");
+        return u;
     }
+
+
+
+
+
+
+
+    //---------Validation wrapper Methods------------------------
+    public boolean isCurrentUser(String username) {    //Checks if username is registered
+        if (username == null)
+            throw new IllegalArgumentException("Username cannot be null.");
+        return Validate.isCurrentUser(username, userMap);
+    }
+
+    public boolean isCurrentUser(User user) {   //Check if user is registered
+        if (user == null)
+            throw new IllegalArgumentException("User cannot be null.");
+        return Validate.isCurrentUser(user, userMap);
+    }
+
+    //Authenticate username | password
+    public User authenticate(String username, String password) {
+        if (username == null || password == null || !isCurrentUser(username))
+            throw new IllegalArgumentException("Invalid username or password.");
+        User user = getUser(username);
+        if (!Validate.authenticate(user, password))
+            throw new IllegalArgumentException("Invalid username or password.");
+        return user;
+    }
+
+
+
+
+
+
+
+    //===WIP============
+    public boolean isPassMatch(String enteredPass, User user) {         //checks password
+        if (enteredPass == null || user == null)
+            throw new IllegalArgumentException("Password and user cannot be null.");
+        if (enteredPass.isBlank())
+            throw new IllegalArgumentException("Password cannot be blank.");
+        return user.getPassword().equals(enteredPass);
+    }
+
 
 }
 
 
- */

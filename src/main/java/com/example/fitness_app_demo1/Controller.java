@@ -28,9 +28,10 @@ import java.util.List;
 
 public class Controller {
 
-    //Reference to different screens
-  //  private final UserManager manager;
+    //UserManager
+    private final UserManager manager;
 
+    //Reference to different screens
     private LoginView loginView;
     private DashboardView dbView;
     private Registration regView;
@@ -53,9 +54,9 @@ public class Controller {
         stage.setScene(scene);                                      //Sets scene to stage
         loginListeners(loginView);                   //Attach listeners/triggers
         Platform.runLater(() -> loginView.getRootNode().requestFocus());    //Retain focus on root pane
-    //    manager = new UserManager();
+        manager = new UserManager();
     }
-/*
+
     //Constructor - accepts the main stage and manager
     public Controller (Stage stage, UserManager m) {
 
@@ -67,7 +68,7 @@ public class Controller {
         this.manager = m;
     }
 
-*/
+
 //-----------Login view listeners---------------------------
 //-----Login Nodes-----------------------------------------------------------
 /*      Label username: TextField unameField
@@ -351,7 +352,7 @@ public class Controller {
         if (p == 1) {
             //Create user
             User p1 = new User(username, date, "John",
-                    "Smith", 25, "Female", 68, 150, 130);
+                    "Smith", 25, User.Gender.MALE, 68, 150, 130);
 
             //Create logs and add to user's profile
             DailyLog log1 = new DailyLog(p1, date1, 150, 5500, 2000,
@@ -367,7 +368,7 @@ public class Controller {
         {
             //Create user
             User p2 = new User(username, date, "Jane",
-                    "Smith", 25, "Female", 62, 120, 110);
+                    "Smith", 25, User.Gender.FEMALE, 62, 120, 110);
 
             //Create logs and add to user's profile
             DailyLog log1 = new DailyLog(p2, date1, 120, 5500, 2000,

@@ -69,8 +69,6 @@ public class DashboardView {
         root.setCenter(vert);                 //Set vertical splitpane as center of the borderpane
         buildTopBar();          //Create top and center panes on UI
         buildCenterPane();
-
-
     }
 
 //---------------Getters--------------------------------

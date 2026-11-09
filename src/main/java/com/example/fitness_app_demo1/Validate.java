@@ -17,6 +17,10 @@ public final class Validate {
                                                        "[\\._!$#@&%a-zA-Z\\d]{8,20}$";
     public static final String NAME_REGEX = "^[a-zA-Z-]+$";
 
+    public static final String passMsg = "Password must be between 8 and 20 " +
+                                        "characters, and contain one small letter, " +
+                                        "one capital letter, a number, and a special character.";
+
 
 
     //private constructor

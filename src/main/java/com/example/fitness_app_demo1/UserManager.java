@@ -94,13 +94,33 @@ public class UserManager {
         return u;
     }
 
+    //add a log for user
+    public void addLog(DailyLog log, User user) {
+        //check log isnt null, log -> user, and user exists in map
+        if (log == null || !log.getUser().equals(user) || !isCurrentUser(user))
+            throw new IllegalArgumentException("Invalid log or user.");
+        user.addLog(log);
+    }
+
+    //change a password
+    public boolean changePassword(User user, String password) {
+        if (!isCurrentUser(user))
+            throw new IllegalArgumentException("User does not exist.");
+        if  (!Validate.validPassword(password))     //if it doesnt meet criteria, return false
+            return false;
+        user.setPassword(password);             //Otherwise, set password and return true
+        return true;
+    }
 
 
 
 
 
 
-    //---------Validation wrapper Methods------------------------
+
+
+
+//---------Validation Methods--------------------------------------------------------------------
     public boolean isCurrentUser(String username) {    //Checks if username is registered
         if (username == null)
             throw new IllegalArgumentException("Username cannot be null.");
@@ -127,16 +147,34 @@ public class UserManager {
 
 
 
+//---------Helper Methods--------------------------------------------------------------------
 
-
-    //===WIP============
-    public boolean isPassMatch(String enteredPass, User user) {         //checks password
-        if (enteredPass == null || user == null)
-            throw new IllegalArgumentException("Password and user cannot be null.");
-        if (enteredPass.isBlank())
-            throw new IllegalArgumentException("Password cannot be blank.");
-        return user.getPassword().equals(enteredPass);
+    public double calcBmi(User user) {      //return calculated BMI
+        if (user == null)       //check for null
+            throw new IllegalArgumentException("Invalid user.");
+        return Calculator.calcBmi(user.getCurrWeight(), user.getHeight());
     }
+
+    public double calcBmi(DailyLog log) {
+        if (log == null)
+            throw new IllegalArgumentException("Invalid log.");
+        return Calculator.calcBmi(log.getWeight(), log.getUser().getHeight());
+    }
+
+    public int calsBurned(DailyLog log) {       //return calories burned
+        if (log == null)       //check for null
+            throw new IllegalArgumentException("Invalid log.");
+        return Calculator.calcCalsBurned(log.getSteps(), log.getWeight());
+    }
+
+    //get user's current progress
+    public double calcProgress(User user) {
+        if (user == null)
+            throw new IllegalArgumentException("Invalid user.");
+        return Calculator.calcProgress(user);
+    }
+
+
 
 
 }

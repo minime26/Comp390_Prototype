@@ -17,11 +17,14 @@ public final class Validate {
                                                        "[\\._!$#@&%a-zA-Z\\d]{8,20}$";
     public static final String NAME_REGEX = "^[a-zA-Z-]+$";
 
-    public static final String passMsg = "Password must be between 8 and 20 " +
-                                        "characters, and contain one small letter, " +
-                                        "one capital letter, a number, and a special character.";
+    public static final String uNameMsg = "Username must be 4-20 characters and only contain "+
+                                            "letters, numbers and underscores.";
+    public static final String passMsg = "Password must be 8–20 characters and include an uppercase letter, " +
+                                        "a lowercase letter, a number, and a symbol.";
+    public static final String intNum3_REGEX = "\\d{0,3}";    //age, height, etc
+    public static final String dblNum4_REGEX = "\\d{0,3}(\\.\\d{0,1})?";  //weight
 
-
+    public static final String ageMsg = "Must be a valid age and only contain numbers";
 
     //private constructor
     private Validate() {}

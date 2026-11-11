@@ -7,6 +7,7 @@ Date        Name        Edits
 10/31       Mo          Created class
 11/1        Mo          Added the rows of the form and submit/clear button
             Mo          created wrapper for the gridpane to center in scrollpane
+11/11       Mo          Began to implement validation to textfields on user input
 
 
 
@@ -30,7 +31,8 @@ public class Registration {
     private GridPane grid = new GridPane(10, 10);
 
     //record to save each row
-    public record FormRow(Label label, TextField field, Label erLabel) {}
+    public record FormRow(Label label, TextField field, Label erLabel) {
+    }
 
     //list to hold records of each row
     private final List<FormRow> formRows = new ArrayList<>();
@@ -55,17 +57,28 @@ public class Registration {
         center.minWidthProperty().bind(root.widthProperty());   //bind grids width/height to root
         center.minHeightProperty().bind(root.heightProperty());
         root.setContent(center);        //add the wrapper to root
-        grid.setPadding(new Insets(20,5,5,20));
+        grid.setPadding(new Insets(20, 5, 5, 20));
 
         loadForm();     //load form to UI
     }
 
     //Getters-------------------------
 
-    public ScrollPane getRootNode() {return this.root; }    //return root
-    public List<FormRow> getFormRows() {return this.formRows; } //return the form controls
-    public Button getSubmitB() {return this.submitB; }
-    public Button getClearB() {return this.clearB; }
+    public ScrollPane getRootNode() {
+        return this.root;
+    }    //return root
+
+    public List<FormRow> getFormRows() {
+        return this.formRows;
+    } //return the form controls
+
+    public Button getSubmitB() {
+        return this.submitB;
+    }
+
+    public Button getClearB() {
+        return this.clearB;
+    }
 
     //------------------------------------
 
@@ -73,7 +86,7 @@ public class Registration {
     public void buildTopRow(int row) {
         tbar = new HBox(10);
         tbar.setStyle("-fx-padding: 0 0 0 0;" + "-fx-background-color: #c3b7b7;" +
-                            "-fx-alignment: center");
+                "-fx-alignment: center");
 
         tbar.setAlignment(Pos.CENTER);
         tbar.setMaxWidth(Double.MAX_VALUE);
@@ -83,7 +96,7 @@ public class Registration {
         title.setStyle("-fx-font-size: 16;" + "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-underline: false;" +
                 "-fx-font-weight: bold;" + "-fx-border-color: transparent;" + "-fx-background-color: transparent;" +
                 "-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-padding: 5;" +
-                    "-fx-alignment: center;");
+                "-fx-alignment: center;");
 
         tbar.getChildren().add(title);      //add title to top bar
         grid.add(tbar, 0, row);       //add top bar to grid
@@ -95,35 +108,53 @@ public class Registration {
     public void loadForm() {
         int row = 0;
 
-        buildTopRow(row);       //build top bar
+        buildTopRow(row);       //build top bar                                                 //0
 
-        createField(++row, "Username:", "Enter your username");
-        createField(++row, "Password:", "Enter your password");
-        createField(++row, "Confirm Password:", "Re-enter your password");
-        createField(++row, "First Name:", "Enter your first name");
-        createField(++row, "Last Name:", "Enter your last name");
-        createField(++row, "Age:", "Enter your age:");
-        createField(++row, "Gender:", "Select your gender");
-        createField(++row, "Height (inches):", "Enter your height");
-        createField(++row, "Weight (lbs):", "Enter your weight");
+        createField(++row, "Username:", "Enter your username");                 //1
+        textFormat(formRows.get(row), "[a-zA-Z0-9_]*", "Only letters, numbers and " +
+                                                    "underscores allowed.");
+        //--------------------------
+        createField(++row, "Password:", "Enter your password");                 //2
+        textFormat(formRows.get(row), "[\\._!$#@&%a-zA-Z\\d]*", "Only letters, numbers and " +
+                "following special characters allowed: ., _, !, $, #, @, &, %");
+        //--------------------------
+        createField(++row, "Confirm Password:", "Re-enter your password");      //3
+        createField(++row, "First Name:", "Enter your first name");             //4
+        createField(++row, "Last Name:", "Enter your last name");               //5
+        createField(++row, "Age:", "Enter your age:");                          //6
+        curRow = formRows.get(row);
+        TextField age = (TextField) curRow.field();
+        age.setTextFormatter(new TextFormatter<>(c -> {        //validate input one-by-one
+
+            String text = c.getControlNewText();        //get input
+            if (text.matches(Validate.intNum3_REGEX)) {       //check if its a number
+                curRow.erLabel().setText("");          //reset error label and allow
+                return c;
+            } else {                                    //Otherwise, reject and display error
+                curRow.erLabel().setText(Validate.ageMsg);
+                return null;
+            }
+        }));
+
+        createField(++row, "Gender:", "Select your gender");                    //7
+        createField(++row, "Height (inches):", "Enter your height");            //8
+        createField(++row, "Weight (lbs):", "Enter your weight");               //9
 
         //optional
-        createField(++row, "Weight Goal (lbs):", "Enter your target weight");
+        createField(++row, "Weight Goal (lbs):", "Enter your target weight");   //10
 
-        buildBottomBar(row+1);
+        buildBottomBar(row + 1);                                                              //11
 
     }
-
-
 
 
     //bottom row with submit button
     public void buildBottomBar(int row) {
         submitB = new Button("Submit");      //Create submit button
-        submitB.setStyle("-fx-border-radius: 15;" +"-fx-background-radius: 15;" + "-fx-font-size: 14;" +
+        submitB.setStyle("-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-font-size: 14;" +
                 "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-font-weight: 600;" + "-fx-padding: 6 12");
         clearB = new Button("Clear");        //clear button
-        clearB.setStyle("-fx-border-radius: 15;" +"-fx-background-radius: 15;" + "-fx-font-size: 14;" +
+        clearB.setStyle("-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-font-size: 14;" +
                 "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-font-weight: 600;" + "-fx-padding: 6 12");
 
         bottomRow.getChildren().addAll(clearB, submitB);      //add both buttons to hbox
@@ -141,16 +172,36 @@ public class Registration {
 
         formRows.add(currentRow);       //add row to list
 
-        for (int i=0; i < 3 ; i++) {        //add elements to the given row [label: TextField (error)]
-            grid.add(controls.get(i),i, row);
+        for (int i = 0; i < 3; i++) {        //add elements to the given row [label: TextField (error)]
+            grid.add(controls.get(i), i, row);
         }
     }
 
     public void clear() {       //clear all fields
-        for (FormRow row : this.formRows ) {
-            if(row.field() instanceof TextInputControl text)
+        for (FormRow row : this.formRows) {
+            if (row.field() instanceof TextInputControl text)
                 text.clear();      //clear field and error label
             ((Label) row.erLabel()).setText("");
         }
     }
+
+    public static void textFormat(FormRow curRow, String regex, String erMsg) {
+
+    TextField age = (TextField) curRow.field();
+            age.setTextFormatter(new TextFormatter<>(c ->
+
+    {        //validate input one-by-one
+        String text = c.getControlNewText();        //get input
+        if (text.matches(regex)) {       //check if it meets the username bounds
+            curRow.erLabel().setText("");          //reset error label and allow
+            return c;
+        } else {                                    //Otherwise, reject and display error
+            curRow.erLabel().setText(Validate.uNameMsg);
+            return null;
+        }
+    }));
+    }
+
+
+
 }

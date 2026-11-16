@@ -106,7 +106,7 @@ public class UserManager {
     public boolean changePassword(User user, String password) {
         if (!isCurrentUser(user))
             throw new IllegalArgumentException("User does not exist.");
-        if  (!Validate.validPassword(password))     //if it doesnt meet criteria, return false
+        if  (!Validate.isValidPassword(password))     //if it doesnt meet criteria, return false
             return false;
         user.setPassword(password);             //Otherwise, set password and return true
         return true;

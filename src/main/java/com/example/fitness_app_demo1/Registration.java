@@ -8,34 +8,49 @@ Date        Name        Edits
 11/1        Mo          Added the rows of the form and submit/clear button
             Mo          created wrapper for the gridpane to center in scrollpane
 11/11       Mo          Began to implement validation to textfields on user input
+11/15       Mo          Added ref to ID and retrieve specific form-rows easily
+                        Added char validation as user enters for specific fields
 
 
 
  */
 
+import javafx.collections.ObservableArray;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.layout.GridPane;
+import javafx.scene.layout.*;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.StackPane;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class Registration {
-    //Root pane - Gridpane
+    //Root pane - ScrollPane
     private ScrollPane root = new ScrollPane();
-    private StackPane center = new StackPane();     //wrapper pane
+    private StackPane center = new StackPane();     //center vbox
+    private VBox wrapper = new VBox();              //wrapper for the form (grid)
     private GridPane grid = new GridPane(10, 10);
 
     //record to save each row
-    public record FormRow(Label label, TextField field, Label erLabel) {
+    public record FormRow(Label label, Control field, Label erLabel) {
     }
 
     //list to hold records of each row
     private final List<FormRow> formRows = new ArrayList<>();
+    private FormRow usernameRow;
+    private FormRow passwordRow;
+    private FormRow fNameRow;
+    private FormRow lNameRow;
+
+
+
+    private FormRow ageRow;
+    private FormRow genderRow;
+    private FormRow heightRow;
+    private FormRow weightRow;
+    private FormRow goalRow;
 
     //top row with title of page
     HBox tbar;
@@ -53,13 +68,14 @@ public class Registration {
         grid.setStyle("-fx-border-color: #252525;" + "-fx-border-radius: 10;" +
                 "-fx-background-color: #f1eeee;" + "-fx-background-radius: 10;");
 
-        StackPane center = new StackPane(grid);     //wrap grid in a stackpane to center
+        StackPane center = new StackPane(wrapper);     //wrap grid in a stackpane to center
         center.minWidthProperty().bind(root.widthProperty());   //bind grids width/height to root
         center.minHeightProperty().bind(root.heightProperty());
         root.setContent(center);        //add the wrapper to root
         grid.setPadding(new Insets(20, 5, 5, 20));
 
         loadForm();     //load form to UI
+        wrapper.getChildren().addAll(tbar, grid);
     }
 
     //Getters-------------------------
@@ -80,10 +96,63 @@ public class Registration {
         return this.clearB;
     }
 
-    //------------------------------------
+    public VBox getWrapper() { return this.wrapper; }
+
+    //--------get form fields---------------------------------
+    public FormRow getUsernameRow() {
+        return usernameRow;
+    }
+
+    public FormRow getPasswordRow() {
+        return passwordRow;
+    }
+
+    public FormRow getfNameRow() {
+        return fNameRow;
+    }
+
+    public FormRow getlNameRow() {
+        return lNameRow;
+    }
+
+    public FormRow getAgeRow() {
+        return ageRow;
+    }
+
+    public FormRow getGenderRow() {
+        return genderRow;
+    }
+
+    public FormRow getHeightRow() {
+        return heightRow;
+    }
+
+    public FormRow getWeightRow() {
+        return weightRow;
+    }
+
+    public FormRow getGoalRow() {
+        return goalRow;
+    }
+
+    //-------Mutators-----------------------------
+    public static void setError(FormRow row, String errMsg) {   //set error message for a specific row
+        if (row == null || errMsg == null)
+            throw new IllegalArgumentException("Invalid field or message");
+        row.erLabel().setText(errMsg);
+    }
+
+    public static void clearError(FormRow row) {      //clear error
+        if (row == null)
+            throw new IllegalArgumentException("Invalid field");
+        row.erLabel().setText(" ");     //clear error
+    }
+
+
+//------------------------------------
 
     //Create top row
-    public void buildTopRow(int row) {
+    public void buildTopRow() {
         tbar = new HBox(10);
         tbar.setStyle("-fx-padding: 0 0 0 0;" + "-fx-background-color: #c3b7b7;" +
                 "-fx-alignment: center");
@@ -95,55 +164,52 @@ public class Registration {
         title = new Label("Create Account");
         title.setStyle("-fx-font-size: 16;" + "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-underline: false;" +
                 "-fx-font-weight: bold;" + "-fx-border-color: transparent;" + "-fx-background-color: transparent;" +
-                "-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-padding: 5;" +
+                "-fx-border-radius: 5;" + "-fx-background-radius: 5;" + "-fx-padding: 5;" +
                 "-fx-alignment: center;");
 
         tbar.getChildren().add(title);      //add title to top bar
-        grid.add(tbar, 0, row);       //add top bar to grid
-        GridPane.setHgrow(tbar, Priority.ALWAYS);
-        GridPane.setColumnSpan(tbar, 3);        //span across all columns
 
     }
 
     public void loadForm() {
+        buildTopRow();       //build top bar in the vbox
+
         int row = 0;
 
-        buildTopRow(row);       //build top bar                                                 //0
-
-        createField(++row, "Username:", "Enter your username");                 //1
+        usernameRow = createField(row, "Username:", "Enter your username");                 //0
         textFormat(formRows.get(row), "[a-zA-Z0-9_]*", "Only letters, numbers and " +
                                                     "underscores allowed.");
         //--------------------------
-        createField(++row, "Password:", "Enter your password");                 //2
+        passwordRow = createField(++row, "Password:", "Enter your password");                 //1
         textFormat(formRows.get(row), "[\\._!$#@&%a-zA-Z\\d]*", "Only letters, numbers and " +
                 "following special characters allowed: ., _, !, $, #, @, &, %");
+
+        createField(++row, "Confirm Password:", "Re-enter your password");      //2
         //--------------------------
-        createField(++row, "Confirm Password:", "Re-enter your password");      //3
-        createField(++row, "First Name:", "Enter your first name");             //4
-        createField(++row, "Last Name:", "Enter your last name");               //5
-        createField(++row, "Age:", "Enter your age:");                          //6
-        curRow = formRows.get(row);
-        TextField age = (TextField) curRow.field();
-        age.setTextFormatter(new TextFormatter<>(c -> {        //validate input one-by-one
 
-            String text = c.getControlNewText();        //get input
-            if (text.matches(Validate.intNum3_REGEX)) {       //check if its a number
-                curRow.erLabel().setText("");          //reset error label and allow
-                return c;
-            } else {                                    //Otherwise, reject and display error
-                curRow.erLabel().setText(Validate.ageMsg);
-                return null;
-            }
-        }));
+        fNameRow = createField(++row, "First Name:", "Enter your first name");             //3
+        lNameRow = createField(++row, "Last Name:", "Enter your last name");               //4
+        //-----------------age - only allow numbers
+        ageRow = createField(++row, "Age:", "Enter your age:");                          //5
+        textFormat(formRows.get(row), Validate.intNum3_REGEX, Validate.ageMsg);     //restrict to only ints
+        //--------------------------Gender - combobox > [User.Gender]
+        Label genderPrmt = Elements.createRegPromptLabel("Gender:");        //create label for gender prompt
+        ComboBox<User.Gender> genderOptions = new ComboBox<>();             //create new combobox to hold gender options
+        genderOptions.getItems().setAll(User.Gender.values());
+        genderOptions.setPromptText("Select your gender");
+        genderRow = createField(++row, "Gender:", genderOptions);                                       //6
+        //------------------
+        heightRow = createField(++row, "Height (inches):", "Enter your height");            //7
+        textFormat(formRows.get(row), Validate.intNum3_REGEX, Validate.heightMsg);     //restrict to only ints
+        //------------------
+        weightRow = createField(++row, "Weight (lbs):", "Enter your weight");               //8
+        textFormat(formRows.get(row), Validate.dblNum4_REGEX, Validate.weightMsg);
 
-        createField(++row, "Gender:", "Select your gender");                    //7
-        createField(++row, "Height (inches):", "Enter your height");            //8
-        createField(++row, "Weight (lbs):", "Enter your weight");               //9
+        //------------------enter goal on reg
+        goalRow = createField(++row, "Weight Goal (lbs):", "Enter your target weight");   //9
+        textFormat(formRows.get(row), Validate.dblNum4_REGEX, Validate.weightMsg);
 
-        //optional
-        createField(++row, "Weight Goal (lbs):", "Enter your target weight");   //10
-
-        buildBottomBar(row + 1);                                                              //11
+        buildBottomBar(row + 1);                                                              //10
 
     }
 
@@ -160,11 +226,11 @@ public class Registration {
         bottomRow.getChildren().addAll(clearB, submitB);      //add both buttons to hbox
         bottomRow.setAlignment(Pos.CENTER_RIGHT);        //center-left in the third column
         grid.add(bottomRow, 1, row);            //place hbox in column 1 with buttons
-        GridPane.setColumnSpan(bottomRow, 2);       //Span hbox col 1 & 2
+
     }
 
     //create row using label prompt and field prompt
-    public void createField(int row, String label, String fieldPrompt) {
+    public FormRow createField(int row, String label, String fieldPrompt) {
         //get elements for the row
         List<Control> controls = Elements.createRegLabel(label, fieldPrompt);   //create labels and text field
         FormRow currentRow = new FormRow(
@@ -175,7 +241,30 @@ public class Registration {
         for (int i = 0; i < 3; i++) {        //add elements to the given row [label: TextField (error)]
             grid.add(controls.get(i), i, row);
         }
+        return currentRow;
     }
+
+    //create row using Lable | Control | field prompt[black]
+    public FormRow createField(int row, String label, Control control) {
+        Label l = Elements.createRegPromptLabel(label);
+        Control c = control;
+        Label errLabel = new Label(" ");        //Potential error field
+        errLabel.setStyle("-fx-text-fill: red");
+
+        FormRow currentRow = new FormRow(l, c, errLabel);
+        formRows.add(currentRow);      //add controls
+
+        grid.add(currentRow.label(), 0, row);
+        grid.add(currentRow.field(), 1, row);
+        grid.add(currentRow.erLabel(), 2, row);
+
+        return currentRow;
+
+    }
+
+
+
+
 
     public void clear() {       //clear all fields
         for (FormRow row : this.formRows) {

@@ -21,9 +21,11 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Controller {
@@ -76,46 +78,86 @@ public class Controller {
                              Button "login"   Button "Create Account"
 */
     public void loginListeners(LoginView view) {
+
+        view.loginB.setDefaultButton(true);     //set login as the default button on enter
         //On reg-click -> Registration page
         view.regB.setOnAction(e -> {
             //Switch to a new registration page
             switchToRegistration();       //create registration form and show
+            loginView = null;
 
         } );
 
 
         //On login-click -> validate username/password and view DB
         view.loginB.setOnAction(e -> {
-                String username = view.unameField.getText();        //Get username and password
-                //String pass = view.passField.getText();
-                view.clearFields();                                 //Clear previously entered fields
-                //Call methods in UserManager to verify username
-                //this.user = verified user
-                //If/oncer username verified, switch dashboard and load user info
+            String username = view.getUserField().getText();        //Get username and password
+            String password = view.getPassField().getText();
+            view.getPassField().clear();                                //Clear previously entered pass
 
-                user = preload(username);           //===Preload user for **testing**
-                //Login to user dashboard
-                switchToDashboard();          //Switch to DB view and load user info
+            User login = manager.authenticate(username, password);
+            if (login == null) {    //on fail - alert user and return
+                Elements.createErrorAlert("Invalid username or password.\nPlease try again.");
+                Platform.runLater(() -> view.getRootNode().requestFocus());    //Retain focus on root pane
+                return;
+            }
+
+            //On success - set current user and switch to dashboard
+            this.user = login;
+            switchToDashboard();          //Switch to DB view and load user info
+            loginView = null;
 
         });
 
         view.getRootNode().setOnMouseClicked( e -> {
             view.getRootNode().requestFocus();
         });
+    }
 
+//------Dashboard Listeners---------------------------------------------------------------------
+    public void dbListeners() {
+        //Configure logout button
+        dbView.getLogoutTb().setOnAction(e -> {
+            logOut();           //Reset DB and user reference, switch to login view
+        });
+
+        dbView.getRootNode().setOnMouseClicked( e -> {
+            dbView.getRootNode().requestFocus();
+        });
+
+        //on add log click...
+        dbView.getAddLog().setOnAction(e -> {
+            DailyLog newLog = addLog();
+            if (newLog == null) return;     //Check for errors
+
+            user.addLog(newLog);        //add to user
+            clearAddLog();          //clear previous log input
+
+            updateChart();          //update chart and load fresh logs
+            updateLogs();
+        });
 
     }
 
 //-----------Registration listeners---------------------------
     public void regListeners() {
+        regView.getSubmitB().setDefaultButton(true);        //Set submit as default button
         regView.getClearB().setOnAction(e -> {      //handle clear button
             regView.clear();
+            Platform.runLater(() -> regView.getRootNode().requestFocus());  //Retain focus on root pane
         });
 
         regView.getSubmitB().setOnAction(e -> {
-            //get inputs and validate
-            //create user object and set this.user
-            //add to map
+            User user = validateRegistration();
+            if (user == null) {
+                Platform.runLater(() -> regView.getRootNode().requestFocus()); // Retain focus on root pane
+                return; // If validation failed, return
+            }
+            //if validation passed
+            this.user = user;           //set current user
+            manager.add(user);          //add to map
+            switchToDashboard();        //switch to dashboard
+            regView = null;
         });
 
     }
@@ -163,33 +205,56 @@ public class Controller {
 
 //-----------Helper Methods----------------------------------------------------
 
-    //Dashboard
+    //Registration========================================================*************************************************
+    public User validateRegistration() {
+    // 1. Run all validations - calls return null on success or error msg
+        String usernameErr = manager.validateUsername(regView.getUsernameInput());
+        String passwordErr = manager.validatePassword(regView.getPasswordInput());
+        String confirmPasswordErr = manager.validatePassword(regView.getPasswordInput(), regView.getPassword2Input());
+        String fnameErr = manager.validateName(regView.getFirstNameInput());
+        String lnameErr = manager.validateName(regView.getLastNameInput());
+        String ageErr = manager.validateAge(regView.getAgeInput());
+        String genderErr = (regView.getGenderInput() == null) ? "Gender selection is required." : null;
+        String heightErr = manager.validateHeight(regView.getHeightInput());
+        String weightErr = manager.validateWeight(regView.getWeightInput());
+        String goalErr = manager.validateWeight(regView.getGoalInput());
 
+    // 2. Update UI error labels for every row (clears old errors when null)
+        Registration.setError(regView.getUsernameRow(), usernameErr);
+        Registration.setError(regView.getPasswordRow(), passwordErr);
+        Registration.setError(regView.getPassword2Row(), confirmPasswordErr);
+        Registration.setError(regView.getFirstNameRow(), fnameErr);
+        Registration.setError(regView.getLastNameRow(), lnameErr);
+        Registration.setError(regView.getAgeRow(), ageErr);
+        Registration.setError(regView.getGenderRow(), genderErr);
+        Registration.setError(regView.getHeightRow(), heightErr);
+        Registration.setError(regView.getWeightRow(), weightErr);
+        Registration.setError(regView.getGoalRow(), goalErr);
 
-    //------Dashboard Listeners--------------------
-    public void dbListeners() {
-        //Configure logout button
-        dbView.getLogoutTb().setOnAction(e -> {
-            logOut();           //Reset DB and user reference, switch to login view
-        });
+    // 3. Stop and return null if any validation failed
+        if (usernameErr!=null || passwordErr!=null || confirmPasswordErr!=null || fnameErr!=null ||
+                lnameErr!=null || ageErr!=null || genderErr!=null || heightErr!=null ||
+                weightErr!=null || goalErr!=null)
+            return null;
 
-        dbView.getRootNode().setOnMouseClicked( e -> {
-            dbView.getRootNode().requestFocus();
-        });
+    // 4. All inputs are guaranteed valid — safe to trim and parse
+        String username = regView.getUsernameInput().trim();
+        String password = regView.getPasswordInput();
+        String firstName = regView.getFirstNameInput().trim();
+        String lastName = regView.getLastNameInput().trim();
+        int age = Calculator.parseInt(regView.getAgeInput());
+        User.Gender gender = regView.getGenderInput();
+        int height = Calculator.parseInt(regView.getHeightInput());
+        double weight = Calculator.parseDouble(regView.getWeightInput());
+        double goal = Calculator.parseDouble(regView.getGoalInput());
 
-        //on add log click...
-        dbView.getAddLog().setOnAction(e -> {
-            DailyLog newLog = addLog();
-            if (newLog == null) return;     //Check for errors
-
-            user.addLog(newLog);        //add to user
-            clearAddLog();          //clear previous log input
-
-            updateChart();          //update chart and load fresh logs
-            updateLogs();
-        });
-
+        return new User(username, password, firstName, lastName, age, gender,
+                height, weight, goal);  //return user object to handler if successful
     }
+
+
+    //Dashboard============================================================
+
 
     //--------------------------------------------------------------------------
 

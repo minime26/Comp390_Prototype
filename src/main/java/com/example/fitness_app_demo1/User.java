@@ -16,6 +16,8 @@ Date        Name        Edits
 10/25       Mo          Added password field and getters/setters for it
 11/8        Mo          Added enum for gender
                         changed height type to int
+11/17       Mo          Added goal list that holds all goals and methods to update active/inactive goal state
+
 
 
  */
@@ -47,10 +49,11 @@ public class User {
     private int height;                      //inches
 
     private double startWeight;                 //Starting weight (lbs)
-    private double targetWeight;                //Goal
     private double currWeight;                  //Current weight
 
     List<DailyLog> logs = new ArrayList<>();        //List of daily entries
+    List<Goal> goals = new ArrayList<>();           //List of goals - keep last as active
+
 
     //----------Primary Constructor - takes regDate
     public User(String userName, LocalDate regDate, String fName, String lName, int age,
@@ -61,7 +64,11 @@ public class User {
         setFName(fName); setLName(lName);
         setAge(age); setGender(gender); setHeight(height);
 
-        setStartWeight(startWeight); setTargetWeight(targetWeight);
+        setStartWeight(startWeight);
+
+        //create new goal using target weight
+        Goal goal = new Goal(this, targetWeight, regDate);
+        goals.add(goal);        //add to list
 
     }
     //----------Secondary Constructor - sets regDate to the current day
@@ -70,12 +77,19 @@ public class User {
     {
         this(userName, LocalDate.now() , fName, lName, age, gender,height ,startWeight , targetWeight);
     }
+
+    //----------THird Constructor - accepts password
+    public User(String userName, String password, String fName, String lName, int age,
+                Gender gender, int height, double startWeight, double targetWeight)
+    {
+        this(userName, LocalDate.now() , fName, lName, age, gender,height ,startWeight , targetWeight);
+        setPassword(password);
+    }
 //---------------------------Setters-----------------------------------------------------------------------------------------------------------------------------------------------------------
 
     public void setPassword(String p) {
-        //Restrict password to letters, #s and certain special chars
-        if (p == null || !p.matches("[a-zA-Z0-9.!@#$*]{8,20}"))
-            throw new IllegalArgumentException("Invalid password format.");
+        if (p == null || p.isBlank())
+            throw new IllegalArgumentException("Password cannot be null or blank.");
         this.pass = p;
 
     }
@@ -116,16 +130,18 @@ public class User {
         this.currWeight = lbs;
     }
 
-    public void setTargetWeight(double lbs) {
-        if(lbs <= 0)                            //Check for 0 or negative entries
-            throw new IllegalArgumentException("Weight must be positive.");
-        this.targetWeight = lbs;
-    }
 
     public void setCurrWeight(double lbs) {
         if(lbs <= 0)                            //Check for 0 or negative entries
             throw new IllegalArgumentException("Weight must be positive.");
         this.currWeight = lbs;
+    }
+
+    public void setNewGoal(double targetWeight) {
+        getActiveGoal().setComplete();      //complete last goal
+        Goal goal = new Goal(this, targetWeight, LocalDate.now());
+        goals.add(goal);        //add to list
+        Collections.sort(goals);    //keep goals sorted by date
     }
 
 //---------------------------Getters-----------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -143,9 +159,18 @@ public class User {
     public double getCurrWeight() {return this.currWeight; }
 
     public double getStartWeight() {return this.startWeight; }
-    public double getTargetWeight() {return this.targetWeight; }
+
+    public Goal getActiveGoal() {
+        if (goals.isEmpty()) {
+            return null;
+        }
+        Goal latest = goals.getLast();
+        return latest.isActive() ? latest : null;
+    }
 
     public List<DailyLog> getLogs() {return this.logs; }        //Return a collection of the logs
+
+    public List<Goal> getGoals() {return this.goals; }
 
     public List<DailyLog> getLogs(LocalDate date) {            //Return a collections of logs from given date
         List<DailyLog> targetLogs = new ArrayList<>();
@@ -172,10 +197,6 @@ public class User {
         return logs.getLast();
     }
 
-    //Get current progress
-    public double getProgress() {
-        if (targetWeight == 0) throw new IllegalArgumentException("No goal set.");
-        return Calculator.calcProgress(this); }
 
 //-------------------------Helper methods-------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -188,6 +209,7 @@ public class User {
         this.logs.add(log);                             //Append the log list
         Collections.sort(this.logs);                    //sort by date
         setCurrWeight(logs.getLast().getWeight());      //Update current_weight the most recent log
+        getActiveGoal().addLog(log);
     }
 
     public void removeAllLogs() { this.logs.clear(); }      //Clear logs
@@ -226,15 +248,13 @@ public class User {
                              "Name: %s %s  |  Age: %d%n" +
                              "Gender: %s  |  Height: %d'%d%n%n" +
                              "Start Weight: %.1f%n" +
-                             "Current Weight: %.1f  |  Weight Goal: %.1f%n%n" +
-                             "Current progress towards goal: %.1f%%",
+                             "Current Weight: %.1f",
 
                              getUserName(), getRegDate(),
                              fName, lName, age,
                              gender, ft, in,
                              startWeight,
-                             currWeight, targetWeight,
-                             getProgress());
+                             currWeight);
     }
 
 

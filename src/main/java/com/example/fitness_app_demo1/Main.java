@@ -8,6 +8,8 @@ Date        Name        Edits
 10/17       Mo          Adjusted to work with fitness app demo.
 10/19       Mo          Adjusted to instantiate the main controller and pass the main stage
 10/25       Mo          Added UserManager object to pass to Controller
+11/16       Mo          Completed setting up registration and loginView button handlers
+                        Added validation on submit button click in registration page
 
 */
 

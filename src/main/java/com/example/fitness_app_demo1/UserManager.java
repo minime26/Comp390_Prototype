@@ -6,6 +6,7 @@ Date        Name        Edits
 ====        ====        ========================================
 10/25       Mo          Created class
 10/26       Mo          Added accessors and mutators
+11/16       Mo          Added validation-specific methods to assist with user-registration
 
  */
 
@@ -80,6 +81,10 @@ public class UserManager {
         return user;
     }
 
+    public User add(User user) {
+        return add(user.getUserName(), user);
+    }
+
     public User remove(String username) throws IllegalArgumentException{   //from getUser
         User user = userMap.remove(username);
         if (user==null)
@@ -133,15 +138,60 @@ public class UserManager {
         return Validate.isCurrentUser(user, userMap);
     }
 
-    //Authenticate username | password
+//Login--------------------------------------------------------------------
+    // Authenticate username | password - return null on fail
     public User authenticate(String username, String password) {
-        if (username == null || password == null || !isCurrentUser(username))
-            throw new IllegalArgumentException("Invalid username or password.");
-        User user = getUser(username);
-        if (!Validate.authenticate(user, password))
-            throw new IllegalArgumentException("Invalid username or password.");
-        return user;
+        if (username == null || password == null || username.isBlank() || password.isBlank()) {
+            return null;
+        }
+
+        try {
+            User user = getUser(username);
+            return Validate.authenticate(user, password) ? user : null; //return user on success
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
+
+
+//Registration--------------------------------------------------------------------
+    public String validateUsername(String username) {
+        String error = Validate.validateUsername(username);
+        if(error != null)                                        //return error msg if not valid
+            return error;
+        if(Validate.isCurrentUser(username, userMap))
+            return "The username is not available.";
+        return null;                                            //return null if validation passed
+
+    }
+    public String validatePassword(String password) {
+        if(!Validate.isValidPassword(password))
+            return Validate.passMsg;
+        return null;                                            //return null if validation passed
+    }
+    public String validatePassword(String password, String confirmPassword) {   //check if confirm pass matches
+        return (password.equals(confirmPassword) ? null : "Password does not match.");
+    }
+    public String validateName(String name) {
+        if (name == null || name.isBlank())
+            return "A valid name is required.";
+        return (Validate.isValidName(name.trim())
+                ? null : "Name can only contain letters and a hyphen (e.g., Mary-Jane");
+    }
+    public String validateAge(String age) {
+        return Validate.validateAge(age);
+    }
+    public String validateHeight(String height) {
+        return Validate.validateHeight(height);
+    }
+    public String validateWeight(String weight) {
+        return Validate.validateWeight(weight);
+    }
+
+
+
+
+
 
 
 

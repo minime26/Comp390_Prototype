@@ -41,11 +41,9 @@ public class Registration {
     private final List<FormRow> formRows = new ArrayList<>();
     private FormRow usernameRow;
     private FormRow passwordRow;
+    private FormRow password2Row;
     private FormRow fNameRow;
     private FormRow lNameRow;
-
-
-
     private FormRow ageRow;
     private FormRow genderRow;
     private FormRow heightRow;
@@ -102,50 +100,93 @@ public class Registration {
     public FormRow getUsernameRow() {
         return usernameRow;
     }
+    public String getUsernameInput() {
+        TextField tf = (TextField) usernameRow.field();
+        return tf.getText();
+    }
 
     public FormRow getPasswordRow() {
         return passwordRow;
     }
-
-    public FormRow getfNameRow() {
-        return fNameRow;
+    public String getPasswordInput() {
+        TextField tf = (TextField) passwordRow.field();
+        return tf.getText();
     }
 
-    public FormRow getlNameRow() {
+    public FormRow getPassword2Row() {return password2Row; }
+    public String getPassword2Input() {
+        TextField tf = (TextField) password2Row.field();
+        return tf.getText();
+    }
+
+
+    public FormRow getFirstNameRow() {
+        return fNameRow;
+    }
+    public String getFirstNameInput() {
+        TextField tf = (TextField) fNameRow.field();
+        return tf.getText();
+    }
+
+    public FormRow getLastNameRow() {
         return lNameRow;
+    }
+    public String getLastNameInput() {
+        TextField tf = (TextField) lNameRow.field();
+        return tf.getText();
     }
 
     public FormRow getAgeRow() {
         return ageRow;
     }
+    public String getAgeInput() {
+        TextField tf = (TextField) ageRow.field();
+        return tf.getText();
+    }
 
     public FormRow getGenderRow() {
         return genderRow;
+    }
+    public User.Gender getGenderInput() {
+        ComboBox<User.Gender> option = (ComboBox<User.Gender>) genderRow.field();
+        return option.getValue();
     }
 
     public FormRow getHeightRow() {
         return heightRow;
     }
+    public String getHeightInput() {
+        TextField tf = (TextField) heightRow.field();
+        return tf.getText();
+    }
 
     public FormRow getWeightRow() {
         return weightRow;
+    }
+    public String getWeightInput() {
+        TextField tf = (TextField) weightRow.field();
+        return tf.getText();
     }
 
     public FormRow getGoalRow() {
         return goalRow;
     }
+    public String getGoalInput() {
+        TextField tf = (TextField) goalRow.field();
+        return tf.getText();
+    }
 
     //-------Mutators-----------------------------
     public static void setError(FormRow row, String errMsg) {   //set error message for a specific row
-        if (row == null || errMsg == null)
+        if (row == null)
             throw new IllegalArgumentException("Invalid field or message");
-        row.erLabel().setText(errMsg);
+        row.erLabel().setText(errMsg == null ? "" : errMsg);
     }
 
     public static void clearError(FormRow row) {      //clear error
         if (row == null)
             throw new IllegalArgumentException("Invalid field");
-        row.erLabel().setText(" ");     //clear error
+        row.erLabel().setText("");     //clear error
     }
 
 
@@ -184,7 +225,7 @@ public class Registration {
         textFormat(formRows.get(row), "[\\._!$#@&%a-zA-Z\\d]*", "Only letters, numbers and " +
                 "following special characters allowed: ., _, !, $, #, @, &, %");
 
-        createField(++row, "Confirm Password:", "Re-enter your password");      //2
+        password2Row = createField(++row, "Confirm Password:", "Re-enter your password");      //2
         //--------------------------
 
         fNameRow = createField(++row, "First Name:", "Enter your first name");             //3

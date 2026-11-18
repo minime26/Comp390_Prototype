@@ -21,6 +21,7 @@ import java.util.List;
 public final class Calculator {
 
     private static int logId = 1;
+    private static int goalId = 1;
     //regex to match
     public static final  String posIntRx = "^[1-9]\\d*$";
     public static final String posDoubleRgx = "^[1-9]\\d*(?:\\.\\d+)?$";
@@ -32,6 +33,9 @@ public final class Calculator {
     //Return the current unique ID to an added DailyLog and increment for the next cycle
     public static int generateLogId() {
         return logId++;
+    }
+    public static int generateGoalId() {
+        return goalId++;
     }
 
     //BMI = (lbs*703) / inches(height)^2
@@ -64,18 +68,21 @@ public final class Calculator {
     }
 
     //Calculate user progress --------- //((start_weight - log_weight)/start_weight - goal) * 100
-    public static double calcProgress(User user) {
-        if (user.getCurrWeight() == user.getTargetWeight() || user.getStartWeight() == user.getTargetWeight())
+    public static double calcProgress(Goal goal) {
+        if (goal.getCurrWeight() == goal.getTargetWeight()
+                || goal.getStartWeight() == goal.getTargetWeight())
             return 100.0;       //Check if goal has been reached
 
-        double curDif = user.getStartWeight() - user.getCurrWeight();
-        double origDif = user.getStartWeight() - user.getTargetWeight();
+        double curDif = goal.getStartWeight() - goal.getCurrentWeight();
+        double origDif = goal.getStartWeight() - goal.getTargetWeight();
 
-        if (curDif <= 0) return 0.0;                                        //Check if no progress has been made
+        double progress =   (curDif/origDif) * 100;
 
-        return (curDif/origDif) * 100;
+        return Math.max(0.0, Math.min(100, progress));        //clamp progress
 
     }
+
+
 
 
 //-------------------Helper Methods-----------------------------------------------------------------------------
@@ -145,6 +152,34 @@ public final class Calculator {
         int diff = (int) ChronoUnit.DAYS.between(start, end);    //get # of days between data end - date start
         return diff;
     }
+
+    //Convert to int / double
+    public static int parseInt(String str) {
+        if (str==null || str.isBlank())
+            throw new IllegalArgumentException("Invalid number entered.");
+        try {
+            return Integer.parseInt(str.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid number entered.");
+        }
+    }
+
+    public static double parseDouble(String str) {
+        if (str == null || str.isBlank()) {
+            throw new IllegalArgumentException("Invalid number entered.");
+        }
+        try {
+            double value = Double.parseDouble(str.trim());
+            if (!Double.isFinite(value)) {
+                throw new IllegalArgumentException("Invalid number entered.");
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid number entered.");
+        }
+    }
+
+
 
     //------------Graphing utilities----------------------
 

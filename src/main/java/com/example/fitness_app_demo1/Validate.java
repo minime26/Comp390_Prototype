@@ -16,12 +16,12 @@ public final class Validate {
     public static final String USERNAME_REGEX = "^[a-zA-Z0-9_]{4,20}$";
     public static final String PASS_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[\\._!$#@&%])" +
                                                        "[\\._!$#@&%a-zA-Z\\d]{8,20}$";
-    public static final String NAME_REGEX = "^[a-zA-Z-]+$";
+    public static final String NAME_REGEX = "^[a-zA-Z]+(-[a-zA-Z]+)*$";
 
     public static final String uNameMsg = "Username must be 4-20 characters and only contain "+
                                             "letters, numbers and underscores.";
-    public static final String passMsg = "Password must be 8–20 characters and include an uppercase letter, " +
-                                        "a lowercase letter, a number, and a symbol.";
+    public static final String passMsg = "Password must be 8–20 characters and include an uppercase, " +
+                                        "a lowercase, a number, and a symbol.";
     public static final String intNum3_REGEX = "\\d{0,3}";    //age, height, etc
     public static final String INT_SUBMIT_REGEX = "\\d{1,3}";   //validate age, submission
 
@@ -61,7 +61,7 @@ public final class Validate {
     }
 
     public static boolean isValidAge(int age) {
-        return age >= 12;
+        return age >= 12 && age < 150;
     }
 
     public static boolean isValidHeight(int height) {
@@ -69,7 +69,7 @@ public final class Validate {
     }
 
     public static boolean isValidWeight(double w) {
-        return w >= 50;
+        return w >= 50 && w < 800;
     }
 
     //check if pass == user.pass
@@ -78,28 +78,22 @@ public final class Validate {
         return user.getPassword().equals(password);
     }
 
-    //check if input is numeric - can be parsed to double
+    // check if input is numeric - can be parsed to double
     public static boolean isNumeric(String str) {
-        if (str == null || str.isBlank()) {
-            return false;
-        }
         try {
-            Double.parseDouble(str.trim());
+            Calculator.parseDouble(str);
             return true;
-        } catch (NumberFormatException e) {
+        } catch (IllegalArgumentException e) {
             return false;
         }
     }
 
-    //check if input is numeric - can be parsed to int
+    // check if input is numeric - can be parsed to int
     public static boolean isInteger(String str) {
-        if (str == null || str.isBlank()) {
-            return false;
-        }
         try {
-            Integer.parseInt(str.trim());
+            Calculator.parseInt(str);
             return true;
-        } catch (NumberFormatException e) {
+        } catch (IllegalArgumentException e) {
             return false;
         }
     }
@@ -113,7 +107,7 @@ public final class Validate {
     }
 
     public static String validateAge(String input) {
-        if (!isInteger(input)) {
+        if (!isInteger(input.trim())) {
             return ageMsg;
         }
         int age = Integer.parseInt(input.trim());

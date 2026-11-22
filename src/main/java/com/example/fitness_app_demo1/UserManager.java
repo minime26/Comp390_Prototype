@@ -221,7 +221,7 @@ public class UserManager {
     public double calcProgress(User user) {
         if (user == null)
             throw new IllegalArgumentException("Invalid user.");
-        return Calculator.calcProgress(user);
+        return Calculator.calcProgress(user.getActiveGoal());
     }
 
 

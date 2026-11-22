@@ -66,9 +66,11 @@ public class User {
 
         setStartWeight(startWeight);
 
-        //create new goal using target weight
-        Goal goal = new Goal(this, targetWeight, regDate);
-        goals.add(goal);        //add to list
+        //create new goal using target weight if greater than 0
+        if (targetWeight > 0) {
+            Goal goal = new Goal(this, targetWeight, regDate);
+            goals.add(goal);        //add to list
+        }
 
     }
     //----------Secondary Constructor - sets regDate to the current day
@@ -84,6 +86,15 @@ public class User {
     {
         this(userName, LocalDate.now() , fName, lName, age, gender,height ,startWeight , targetWeight);
         setPassword(password);
+    }
+
+    //----------load user from db
+    public User(String userName, String password, LocalDate regDate, String fName, String lName, int age,
+                Gender gender, int height, double startWeight, double currentWeight, double targetWeight)
+    {
+        this(userName, regDate , fName, lName, age, gender,height ,startWeight , targetWeight);
+        setPassword(password);
+        setCurrWeight(currentWeight);
     }
 //---------------------------Setters-----------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -138,7 +149,9 @@ public class User {
     }
 
     public void setNewGoal(double targetWeight) {
-        getActiveGoal().setComplete();      //complete last goal
+        Goal active = getActiveGoal();
+        if (active != null)
+            active.setComplete();      //complete last goal
         Goal goal = new Goal(this, targetWeight, LocalDate.now());
         goals.add(goal);        //add to list
         Collections.sort(goals);    //keep goals sorted by date
@@ -150,12 +163,13 @@ public class User {
     public String getPassword() {return this.pass; }
     public LocalDate getRegDate() {return this.regDate; };
 
-    public String fName() {return this.fName; }
-    public String getlName() {return this.lName; }
+    public String getFName() {return this.fName; }
+    public String getLName() {return this.lName; }
 
-    public String getGender() {return this.gender.toString(); }
+    public Gender getGender() {return this.gender; }
+
     public int getAge() {return this.age; }
-    public double getHeight() {return this.height; }
+    public int getHeight() {return this.height; }
     public double getCurrWeight() {return this.currWeight; }
 
     public double getStartWeight() {return this.startWeight; }
@@ -214,6 +228,13 @@ public class User {
 
     public void removeAllLogs() { this.logs.clear(); }      //Clear logs
 
+    public boolean removeLog(DailyLog log) {
+        if (log ==null || logs.isEmpty()) return false;
+        getActiveGoal().remove(log);    //remove from active goal
+        return logs.remove(log);        //returns a boolean
+
+    }
+
     public boolean removeLog(LocalDate date) {              //Remove log for a specific date
         if (date == null) return false;                     //Null check
         boolean removed = false;
@@ -222,6 +243,7 @@ public class User {
         while (it.hasNext()) {
             DailyLog l = it.next();
             if (l.getDate().equals(date)) {                 //If log exists for given date - remove log(s)
+                getActiveGoal().remove(l);                  //remove from active goal
                 it.remove();
                 removed = true;
             }

@@ -1,0 +1,9 @@
+Connection - active link to database
+PreparedStatement - SQL template with ? java fills in before sending to SQLite
+ResultSet - pointer to the rows SQLite returns
+
+Commands
+INSERT INTO... VALUES (...)     - Add a new row
+SELECT ... FROM ... WHERE       - Read matching rows from a table
+UPDATE ... SET ... WHERE ...    - Changes values on an existing row
+DELETE FROM ... WHERE ...       - Removes a row

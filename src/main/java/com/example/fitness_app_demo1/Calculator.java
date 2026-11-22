@@ -179,6 +179,13 @@ public final class Calculator {
         }
     }
 
+    public static void print(String s) {
+        if (s.isBlank() || s == null)
+            System.out.println("Nothing to see here...");
+        else
+            System.out.println(s);
+    }
+
 
 
     //------------Graphing utilities----------------------

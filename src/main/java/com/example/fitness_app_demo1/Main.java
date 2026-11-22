@@ -23,6 +23,9 @@ import javafx.stage.Stage;
 import javafx.scene.layout.*;
 
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.LocalDate;
 
 
 public class Main extends Application {
@@ -33,15 +36,43 @@ public class Main extends Application {
     public void start(Stage stage) throws IOException {
         stage.setTitle("Fitness Tracker");
 
+/*
+
         //Create new UserManager object and pass to Controller
         UserManager manager = new UserManager();
         Controller mainController = new Controller(stage, manager);       //Create new app object, passing in the stage
 
         stage.show();
+
+ */
     }
 
+
     public static void main(String[] args) {
-        launch(args);
+   //     launch(args);
+
+        try {
+            Database db = Database.testDb();
+            try(Connection c = db.getConnection()) {
+                DbInit.init(c);
+                Calculator.print("Connection Successful");
+                UserQueries.insertUser(c, "username", LocalDate.now(), User.Gender.MALE.name(),
+                        "pass", "First", "Last", 20, 68, 140);
+                Calculator.print("insertUser Successful");
+                System.out.printf("%s %b%n","Current user? -> ",
+                        UserQueries.isCurrentUser(c,"username"));
+                System.out.printf("%s %b%n","Current user? -> ",
+                        UserQueries.isCurrentUser(c,"Username"));
+                System.out.printf("%s %b%n","Current user? -> ",
+                        UserQueries.isCurrentUser(c,"username1"));
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Unsuccessful: " + e.getMessage());
+        }
+
     }
+
+
 
 }

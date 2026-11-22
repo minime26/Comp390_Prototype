@@ -119,8 +119,8 @@ public class Goal implements Comparable<Goal> {
         Collections.sort(logs); // Automatically sorts oldest to newest using compareTo
         this.currentWeight = logs.getLast().getWeight();
     }
-    public void remove(DailyLog log) {
-        logs.remove(log);
+    public boolean remove(DailyLog log) {
+        return logs.remove(log);
     }
 
     public double getProgress() {

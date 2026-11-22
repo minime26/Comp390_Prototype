@@ -30,7 +30,6 @@ public class DailyLog implements Comparable<DailyLog> {
     }
     //---------------Attributes of a log--------------------
     private final User user;
-    private final int logId;
 
     private LocalDate date;
     private double weight;          //lbs
@@ -58,12 +57,37 @@ public class DailyLog implements Comparable<DailyLog> {
         setActivity(workout); setWoDuration(woDuration);
         //Calculate BMI and calsBurned with given data.
         reCal();
-        logId = Calculator.generateLogId();      //Generate a unique ID for the log
     }
     //----------Secondary Constructor - sets optional fields to null
     public DailyLog(User user, LocalDate date, double weight, int steps,
                     int calsIntake) {
         this(user, date, weight, steps, calsIntake, null, null);
+    }
+
+    //used to load from database==========================
+    public DailyLog(User user, int id, LocalDate date, double weight, int steps,
+                   int calsIntake, int calsBurned, double bmi) {
+        //Required fields
+        if (user == null) throw new IllegalArgumentException("Invalid user.");
+        this.user = user;
+        setLogDate(date);
+        setLogWeight(weight); setLogSteps(steps); setLogCalsConsumed(calsIntake);
+        this.calsBurned = calsBurned;
+        this.bmi = bmi;
+
+    }
+
+    public DailyLog(User user, int id, LocalDate date, double weight, int steps,
+                    int calsIntake, Activity wo, Integer duration, int calsBurned, double bmi) {
+        //Required fields
+        if (user == null) throw new IllegalArgumentException("Invalid user.");
+        this.user = user;
+        setLogDate(date);
+        setLogWeight(weight); setLogSteps(steps); setLogCalsConsumed(calsIntake);
+        //Optional fields
+        setActivity(workout); setWoDuration(duration);
+        this.calsBurned = calsBurned;
+        this.bmi = bmi;
     }
 
 //---------------------------Setters------------------------------------------------------------
@@ -111,7 +135,6 @@ public class DailyLog implements Comparable<DailyLog> {
 //------------------Getters------------------------------------------------------------------------
 
     public User getUser() {return user; }
-    public int getLogId() {return this.logId; }
     public LocalDate getDate() {return date; }
 
     public double getWeight() {return weight; }

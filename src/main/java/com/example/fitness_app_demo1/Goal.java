@@ -17,10 +17,10 @@ import java.util.List;
 public class Goal implements Comparable<Goal> {
 
 
-    //ID for goal
-    private final int goalID;
+
     private User user;
     private boolean isActive;
+    private int goalId = 0;
 
     private double startWeight;
     private double targetWeight;
@@ -32,7 +32,6 @@ public class Goal implements Comparable<Goal> {
     private List<DailyLog> logs = new ArrayList<>();        //logs associated with this goal
 
     public Goal (User user, double startWeight, double targetWeight, LocalDate startDate) {
-        this.goalID = Calculator.generateGoalId();
         this.isActive = true;
         this.user = user;
         this.startWeight = startWeight;
@@ -43,12 +42,22 @@ public class Goal implements Comparable<Goal> {
         this(user, user.getCurrWeight(), targetWeight, startDate);
     }
 
+    //for database
+    public Goal(User user, boolean isActive, double startWeight, double
+                currentWeight, double targetWeight, LocalDate startDate, LocalDate endDate, int id) {
+
+        this(user, user.getCurrWeight(), targetWeight, startDate);
+        setActive(isActive);
+        setCurrentWegight(currentWeight);
+        setEndDate(endDate);
+        setGoalId(id);
+    }
+
+//-----Getters------------------------------------------------------
+
 
     public double getCurrWeight() {
         return 0;
-    }
-    public int getGoalID() {
-        return goalID;
     }
 
     public User getUser() {
@@ -83,8 +92,11 @@ public class Goal implements Comparable<Goal> {
         return logs;
     }
 
+    public int getGoalId() {return this.goalId;}
+
 //Setters---------------------------------------
 
+    public void setGoalId(int id) {this.goalId = id; }
 
     public void setActive(boolean active) {
         isActive = active;
@@ -96,6 +108,10 @@ public class Goal implements Comparable<Goal> {
 
     public void setCurrentWegight() {                   //sets user's current weight as current weight
         this.currentWeight = user.getCurrWeight();
+    }
+
+    public void setCurrentWegight(double w) {                   //sets user's current weight as current weight
+        this.currentWeight = w;
     }
 
     public void setEndDate(LocalDate endDate) {

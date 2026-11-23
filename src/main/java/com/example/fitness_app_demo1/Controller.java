@@ -95,7 +95,7 @@ public class Controller {
             String password = view.getPassField().getText();
             view.getPassField().clear();                                //Clear previously entered pass
 
-            User login = manager.authenticate(username, password);
+            User login = manager.authenticateDb(username, password);        //load from database
             if (login == null) {    //on fail - alert user and return
                 Elements.createErrorAlert("Invalid username or password.\nPlease try again.");
                 Platform.runLater(() -> view.getRootNode().requestFocus());    //Retain focus on root pane
@@ -118,7 +118,9 @@ public class Controller {
     public void dbListeners() {
         //Configure logout button
         dbView.getLogoutTb().setOnAction(e -> {
-            logOut();           //Reset DB and user reference, switch to login view
+            if (Elements.createConfAlert("Confirm Logout:",
+                    "Are you sure you want to log out?"))
+                logOut();           //Reset dash and user reference, switch to login view
         });
 
         dbView.getRootNode().setOnMouseClicked( e -> {
@@ -130,11 +132,15 @@ public class Controller {
             DailyLog newLog = addLog();
             if (newLog == null) return;     //Check for errors
 
-            user.addLog(newLog);        //add to user
-            clearAddLog();          //clear previous log input
-
-            updateChart();          //update chart and load fresh logs
-            updateLogs();
+            String s = manager.addLogToDb(newLog);
+            if(s == null) {     //if added successfully
+                clearAddLog();          //clear previous log input
+                updateChart();          //update chart and load fresh logs
+                updateLogs();
+            }
+            else {
+                Elements.createErrorAlert(s);       //Display error prompt
+            }
         });
 
     }
@@ -154,10 +160,15 @@ public class Controller {
                 return; // If validation failed, return
             }
             //if validation passed
-            this.user = user;           //set current user
-            manager.add(user);          //add to map
-            switchToDashboard();        //switch to dashboard
-            regView = null;
+            user = manager.addUserDb(user);          //add to db
+            if (user != null) {
+                this.user = user;
+                switchToDashboard();        //switch to dashboard
+                regView = null;
+            }
+            else {
+                Elements.createErrorAlert("An error has occured.\nPlease try again.");
+            }
         });
 
     }
@@ -208,7 +219,7 @@ public class Controller {
     //Registration========================================================*************************************************
     public User validateRegistration() {
     // 1. Run all validations - calls return null on success or error msg
-        String usernameErr = manager.validateUsername(regView.getUsernameInput());
+        String usernameErr = manager.validateUsernameDb(regView.getUsernameInput());
         String passwordErr = manager.validatePassword(regView.getPasswordInput());
         String confirmPasswordErr = manager.validatePassword(regView.getPasswordInput(), regView.getPassword2Input());
         String fnameErr = manager.validateName(regView.getFirstNameInput());

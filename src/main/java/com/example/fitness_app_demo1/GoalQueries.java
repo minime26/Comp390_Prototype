@@ -113,7 +113,7 @@ public class GoalQueries {
             String date = goal.getEndDate() == null ? null : goal.getEndDate().toString();
             ps.setString(6, date);
 
-            ps.setString(7, goal.getUser().getUserName());
+            ps.setString(7, goal.getUser().getUserName().trim());
             ps.setInt(8, goal.getGoalId());
 
             return ps.executeUpdate() != 0;

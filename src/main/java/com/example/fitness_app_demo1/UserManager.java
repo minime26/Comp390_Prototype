@@ -10,19 +10,30 @@ Date        Name        Edits
 
  */
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 public class UserManager {
     //Attributes
     UserMap userMap = new UserMap();        //New map<String, user>
 
+    private Database db;
+
 
 //Constructor - **Empty for now
-    public UserManager() {
+    public UserManager() {}
 
+    public UserManager(Database db) {
+        if (db == null)
+            throw new IllegalArgumentException("Invalid Database reference.");
+        this.db = db;
     }
+
 
 
 
@@ -190,6 +201,78 @@ public class UserManager {
 
 
 
+//---------------Database specific methods------------------------------------------
+
+    //==Registraion===
+
+    //check if username is available
+    public String validateUsernameDb(String username) {
+        String error = Validate.validateUsername(username);
+        if(error != null)                                        //return error msg if not valid
+            return error;
+        String er = "Unable to verify username.";
+        try (Connection c = db.getConnection()) {
+            if(UserQueries.isCurrentUser(c, username))
+                return er;
+            return null;                                            //return null if validation passed
+        }
+        catch (SQLException e) {
+            System.err.println("Exception: " + e.getMessage());
+            return er;
+        }
+    }
+    //add user to db
+    public User addUserDb(User user) {
+        if (user == null) return null;
+        Goal goal = user.getActiveGoal();
+        try (Connection c = db.getConnection()) {
+            UserQueries.insertUser(c, user);
+            GoalQueries.insertGoal(c, goal);
+        }
+        catch (SQLException e) {
+            System.err.println("Exception: " + e.getMessage());
+            return null;        //return null if unsuccessful
+        }
+        return user;    //return user
+    }
+
+//===Login================
+
+    // Authenticate username | password - return null on fail
+    public User authenticateDb(String username, String password) {
+        if (username == null || password == null || username.isBlank() || password.isBlank()) {
+            return null;
+        }
+
+        try (Connection c = db.getConnection()) {
+            boolean match = UserQueries.validatePass(c, username, password);
+            if (!match) return null;        //return null if not a match
+            return loadUserInfo(c, username);
+
+        }
+        catch (SQLException e) {
+            System.err.println("Exception: " + e.getMessage());
+            return null;        //return null if unsuccessful
+        }
+    }
+
+//====Dashboard=======
+
+    //add log
+    public String addLogToDb(DailyLog log) {
+        if (log == null) return "Invalid log.";
+
+        try (Connection c = db.getConnection()) {
+            String s = addLogDb(c, log);
+            if (s != null) return s;        //return s if not successful
+            log.getUser().addLog(log);
+        } catch (Exception e) {
+            System.err.println("Exception: " + e.getMessage());
+            return "Unexpected error has occured. Please try again.";
+        }
+        return null;
+    }
+
 
 
 
@@ -198,6 +281,57 @@ public class UserManager {
 
 
 //---------Helper Methods--------------------------------------------------------------------
+
+    //load user info from db
+    public static User loadUserInfo(Connection c, String username) {
+        if (username == null) return null;
+
+        try {
+            User user = UserQueries.getUser(c, username);           //get user object
+            if (user == null) return null;
+
+            List<DailyLog> userLogs = LogQueries.getLogs(c, user);  //get userlogs
+            List<Goal> userGoals = GoalQueries.getGoals(c, user);   //get user Goals
+
+            user.getGoals().clear(); user.getGoals().addAll(userGoals); //load user goals
+            user.getLogs().clear(); user.getLogs().addAll(userLogs);    //load user logs
+
+            for (Goal g : user.getGoals()) {
+                List<DailyLog> goalLogs = LogQueries.getLogs(c, user, g);
+                g.getLogs().clear(); g.getLogs().addAll(goalLogs);
+                Collections.sort(g.getLogs());
+            }
+            Collections.sort(user.getGoals());
+            Collections.sort(user.getLogs());
+            return user;
+        }
+        catch (SQLException e) {
+            System.err.println("Exception: " + e.getMessage());
+            return null;        //return null if unsuccessful
+        }
+    }
+
+    public static String addLogDb(Connection c, DailyLog log) {
+        if (log == null) return "Invalid log.";
+
+        try {
+            LogQueries.insertLog(c, log);
+            return null;            //return null on success
+        } catch (SQLException e) {
+            System.err.println("Exception: " + e.getMessage());
+            return "Unexpected error has occured. Please try again.";
+        }
+    }
+
+
+
+
+
+
+
+//-----End of database utilites-----------------------------
+
+
 
     public double calcBmi(User user) {      //return calculated BMI
         if (user == null)       //check for null
@@ -223,6 +357,7 @@ public class UserManager {
             throw new IllegalArgumentException("Invalid user.");
         return Calculator.calcProgress(user.getActiveGoal());
     }
+
 
 
 

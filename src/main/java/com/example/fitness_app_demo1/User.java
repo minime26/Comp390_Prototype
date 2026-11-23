@@ -220,6 +220,7 @@ public class User {
         if (!this.equals(log.getUser())) {
             throw new IllegalArgumentException("The log does not belong in this profile.");
         }
+        removeLog(log.getDate());
         this.logs.add(log);                             //Append the log list
         Collections.sort(this.logs);                    //sort by date
         setCurrWeight(logs.getLast().getWeight());      //Update current_weight the most recent log

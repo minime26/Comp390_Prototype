@@ -34,39 +34,46 @@ public class DashboardView {
 
     //Top bar
     Label usernameTl;
+    ComboBox<String> views;
     Button logoutB;
-
-    //Nodes that needs a handler or controller may need reference to
-    SplitPane splitPane = new SplitPane();            //Profile | logs
     SplitPane vert = new SplitPane();                   //(Profile | logs) / Visual data
 
+
+
+
+//===Profile view
     //LeftBox - profile info
     Label profile;    //Hold profile info
+    SplitPane splitPane = new SplitPane();            //Profile | logs
+    StackPane profileLowBox;
 
-    //RightBox - logs
+
+//    Label temp;                   Used for testing
+
+//===log view
+//RightBox - logs
+    SplitPane logSplitPane = new SplitPane();
     ListView<DailyLog> list;            //Listview to view logs
-                //add log
+    Label mainlog;
+    //add log
     DatePicker datePicker;
     TextField weight;
     TextField steps;
     TextField calIntake;
-        //workout (optional)
+    //workout (optional)
     ComboBox<DailyLog.Activity> activity;
     TextField dur;
     Button addLog;      //add log button
-
-
     //Lower - vert splitpane
     StackPane lowBox;
-//    Label temp;                   Used for testing
-
-
 
 //----------------Constructor-------------------------------------------------
     public DashboardView(Controller c) {
-        splitPane.setDividerPositions(0.4);         // 40/60 split
+        splitPane.setDividerPositions(1.0);         // 40/60 split
         vert.setDividerPositions(0.5);
         root.setCenter(vert);                 //Set vertical splitpane as center of the borderpane
+        //Will be used to change different views
+        vert.setOrientation(Orientation.VERTICAL);      //Set orientation - verticle
         buildTopBar();          //Create top and center panes on UI
         buildCenterPane();
     }
@@ -115,7 +122,12 @@ public class DashboardView {
         logoutB.setStyle("-fx-border-color: #746f6f;" + "-fx-background-radius: 10;" +
                 "-fx-border-radius: 10;");          //Rounded corners
 
-        tbar.getChildren().addAll(usernameTl,spacer,logoutB);       //Add elements to top bar
+        //view option
+        views.setPromptText("View");
+        views.getItems().setAll("Profile", "Logs", "Goals");
+
+
+        tbar.getChildren().addAll(views, usernameTl,spacer,logoutB);       //Add elements to top bar
         root.setTop(tbar);          //Set top bar on the top of borderpane
     }
 
@@ -136,6 +148,7 @@ public class DashboardView {
         leftSplitTop.setMaxWidth(Double.MAX_VALUE);
         leftSplitTop.getChildren().add(lprofile);           //Add account label to hbox
         leftSplitTop.setStyle("-fx-padding: 0 0 5 0;" + "-fx-background-color: #c3b7b7;" + "-fx-alignment: center");
+        leftSplitTop.setMaxWidth(Double.MAX_VALUE);
 
         profile = new Label();        //User info will be loaded into this label
         profile.setStyle("-fx-font-size: 18;" + "-fx-font-family: 'Segoe UI', 'Arial';" +
@@ -143,6 +156,56 @@ public class DashboardView {
         profile.setAlignment(Pos.CENTER);
 
         leftBox.getChildren().addAll(leftSplitTop, profile);       //Add the hbox and profile to the leftbox
+
+        //will be used for account changes, e.g., password changes
+        VBox profileRightBox = new VBox(10);
+
+
+        splitPane.getItems().addAll(leftBox, profileRightBox);       //Add left and right box to splitpane
+        splitPane.setStyle("-fx-background-color: #f1eeee;");
+
+        //Vertical split pane to placer user|log / visual data----------------
+
+
+        //Hbox in the lower part of the vertical splitpane
+        profileLowBox = new StackPane();
+        Label placeHolder = new Label("Reserved for BarChart");
+        placeHolder.setStyle("-fx-alignment: center; -fx-font-size: 30;");
+
+        vert.getItems().addAll(splitPane, profileLowBox);  //Add top splitpane and bottom pane to stackpane
+
+
+    }
+
+    public void LogView() {
+        //Splitpane for log view
+        logSplitPane = new SplitPane();
+        logSplitPane.setDividerPositions(0.4);
+
+        //Left box
+        VBox logLeftBox = new VBox(10);
+        logLeftBox.setPadding(new Insets(0,0,5,0));
+        logLeftBox.setAlignment(Pos.TOP_LEFT);
+
+        //Account header
+        Label logHeader = new Label("Log");
+        logHeader.setStyle("-fx-font-size: 16;" + "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-underline: false;" +
+                "-fx-font-weight: bold;" + "-fx-border-color: #cfc4c4;" + "-fx-background-color: transparent;" +
+                "-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-padding: 5;");
+
+        HBox logLeftSplitTop = new HBox(10);
+        logLeftSplitTop.setMaxWidth(Double.MAX_VALUE);
+        logLeftSplitTop.getChildren().add(logHeader);           //Add account label to hbox
+        logLeftSplitTop.setStyle("-fx-padding: 0 0 5 0;" + "-fx-background-color: #c3b7b7;" + "-fx-alignment: center");
+        logLeftSplitTop.setMaxWidth(Double.MAX_VALUE);
+
+        mainlog = new Label();        //User log will be loaded into this label
+        mainlog.setStyle("-fx-font-size: 18;" + "-fx-font-family: 'Segoe UI', 'Arial';" +
+                "-fx-font-weight: normal;");
+        mainlog.setAlignment(Pos.CENTER);
+
+        logLeftBox.getChildren().addAll(logLeftSplitTop, mainlog);  //add to left box of log view
+
 
         //Vbox in splipane to hold logs - rightbar
         VBox rightBox = new VBox(10);
@@ -155,7 +218,7 @@ public class DashboardView {
                 "-fx-font-weight: bold;" + "-fx-border-color: #cfc4c4;" + "-fx-background-color: transparent;" +
                 "-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-padding: 5;");
         HBox rightSplitTop = new HBox();
-        leftSplitTop.setMaxWidth(Double.MAX_VALUE);
+
         rightSplitTop.setStyle("-fx-padding: 0 0 1 0;" + "-fx-background-color: #c3b7b7;" + "-fx-alignment: center");
         rightSplitTop.getChildren().add(logTitle);           //Add log title to hbox
 
@@ -195,7 +258,7 @@ public class DashboardView {
         addLog.setStyle("-fx-padding: 3 5 3 5");
         //add all to HBox
         addLogView.getChildren().addAll(datePicker, weight, steps, calIntake, activity,
-                                                dur, spacer, addLog);       //---------------
+                dur, spacer, addLog);       //---------------
 
         //Add ListView to hold logs--------------
         list = new ListView<>();        //Instantiate listview
@@ -206,29 +269,12 @@ public class DashboardView {
         list.setMaxHeight(Double.MAX_VALUE);
         VBox.setVgrow(list, Priority.ALWAYS);       //Fill vertically
 
-        splitPane.getItems().addAll(leftBox, rightBox);       //Add left and right box to splitpane
-        splitPane.setStyle("-fx-background-color: #f1eeee;");
+        logSplitPane.getItems().addAll(logLeftBox, rightBox);       //Add left and right box to splitpane
+        logSplitPane.setStyle("-fx-background-color: #f1eeee;");
 
-        //Vertical split pane to placer user|log / visual data----------------
-        vert.setOrientation(Orientation.VERTICAL);      //Set orientation - verticle
+        lowBox = new StackPane();       //will be used for Loading barchart
 
-        //Hbox in the lower part of the vertical splitpane
-        lowBox = new StackPane();
-        vert.getItems().addAll(splitPane, lowBox);  //Add top splitpane and bottom pane to stackpane
-
-        //*****************************Temp Nodes***************************************************
-/*
-        temp = new Label("Visual Data Here......");      //***************TEMP LABEL
-        temp.setStyle("-fx-font-size: 80;" + "-fx-font-family: 'Segoe UI', 'Arial';" +
-                        "-fx-font-weight: 800;" + "-fx-text-fill: blue;");
-
-        lowBox.getChildren().add(temp);         //Add tempt label
-
-
-*/
-        //*****************************Temp Nodes***************************************************
-
-
+        vert.getItems().addAll(logSplitPane, lowBox);  //Add top splitpane and bottom pane to stackpane
     }
 
 

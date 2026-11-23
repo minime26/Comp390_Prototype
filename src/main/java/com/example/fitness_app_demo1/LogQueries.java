@@ -22,8 +22,8 @@ public class LogQueries {
     private static String ADD_LOG = """
                 INSERT INTO logs (user_id, log_date,
                     weight, steps, consumed, burned,
-                    activity, duration, bmi)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    activity, duration, bmi, goal_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
     private static final String GET_LOGS = """
@@ -75,18 +75,19 @@ public class LogQueries {
     //add log
     public static void insertLog (Connection c, String username, LocalDate log_date,
                                   double weight, int steps, int consumed, int burned, DailyLog.Activity activity,
-                                  Integer duration, double bmi) throws SQLException {
+                                  Integer duration, double bmi, int goalId) throws SQLException {
 
         try (PreparedStatement ps = c.prepareStatement(ADD_LOG)) {
-            ps.setString(2, username.trim());
-            ps.setString(4, log_date.toString());
-            ps.setDouble(5, weight);
-            ps.setInt(6, steps);
-            ps.setInt(7, consumed);
-            ps.setInt(8, burned);
-            ps.setString(9, (activity == null) ? null : activity.name());
-            ps.setInt(10, (duration == null) ? -1 : duration);  //-1 - sentinel for null
-            ps.setDouble(11, bmi);
+            ps.setString(1, username.trim());
+            ps.setString(2, log_date.toString());
+            ps.setDouble(3, weight);
+            ps.setInt(4, steps);
+            ps.setInt(5, consumed);
+            ps.setInt(6, burned);
+            ps.setString(7, (activity == null) ? null : activity.name());
+            ps.setInt(8, (duration == null) ? -1 : duration);  //-1 - sentinel for null
+            ps.setDouble(9, bmi);
+            ps.setInt(10, goalId);
 
             ps.executeUpdate();     //execute insert
         }
@@ -100,7 +101,8 @@ public class LogQueries {
         insertLog(c, log.getUser().getUserName(),
                     log.getDate(), log.getWeight(),
                     log.getSteps(), log.getCalsConsumed(), log.getCalsBurned(),
-                    log.getWorkout(), log.getWoDuration(), log.getBmi());
+                    log.getWorkout(), log.getWoDuration(), log.getBmi(),
+                    log.getUser().getActiveGoal().getGoalId());
     }
 
     //get user logs

@@ -9,6 +9,7 @@ Date        Name        Edits
 
  */
 
+import java.net.PasswordAuthentication;
 import java.sql.*;
 import java.time.LocalDate;
 
@@ -126,6 +127,24 @@ public class UserQueries {
 
             int match = ps.executeUpdate();
             return match != 0;
+        }
+    }
+
+    //validate password
+    public static boolean validatePass(Connection c, String username,
+                                       String password) throws SQLException {
+
+        if (username == null || password == null) return false;
+
+        String sql = "SELECT pass FROM users WHERE user_id = ? COLLATE NOCASE";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return false;
+
+                String pass = rs.getString(1);  //get password
+                return pass.equals(password);           //check if password match
+            }
         }
     }
 

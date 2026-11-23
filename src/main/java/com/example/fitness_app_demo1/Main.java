@@ -33,24 +33,32 @@ public class Main extends Application {
 
 
     @Override
-    public void start(Stage stage) throws IOException {
+    public void start(Stage stage) throws IOException, SQLException {
         stage.setTitle("Fitness Tracker");
 
-/*
-
+        //create new database and init
+        Database db = Database.production();
+        try {
+            DbInit.init(db);
+        }
+        catch (SQLException e) {
+            System.err.println("Database initialization unsuccessful: " + e.getMessage());
+            return; //Exit without opening UI
+        }
         //Create new UserManager object and pass to Controller
-        UserManager manager = new UserManager();
+        UserManager manager = new UserManager(db);
         Controller mainController = new Controller(stage, manager);       //Create new app object, passing in the stage
 
         stage.show();
 
- */
+
     }
 
 
     public static void main(String[] args) {
-   //     launch(args);
+        launch(args);
 
+        /* Used for test
         try {
             Database db = Database.testDb();
             try(Connection c = db.getConnection()) {
@@ -70,6 +78,8 @@ public class Main extends Application {
         } catch (SQLException e) {
             System.err.println("Unsuccessful: " + e.getMessage());
         }
+
+         */
 
     }
 

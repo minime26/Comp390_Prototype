@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static java.lang.String.format;
+
 public class Goal implements Comparable<Goal> {
 
 
@@ -152,14 +154,24 @@ public class Goal implements Comparable<Goal> {
         return this.startDate.compareTo(other.startDate);
     }
 
-    /* toString
-    "Current Weight: %.1f  |  Weight Goal: %.1f%n%n" +
-                             "Current progress towards goal: %.1f%%",
-                                targetWeight,
-                             getProgress());
+    public String Summary() {
+        return format(
+        "Current Weight(lbs): %.1f  |  Weight Goal(lbs): %.1f%n%n" +
+        "Start Weight(lbs): %n" +
+        "Current progress towards goal: %.1f%%%n" +
+        "Started: %s                |  Time elapsed: %ddays",
+                currentWeight, targetWeight,
+                startWeight,
+                getProgress(),
+                getStartDate().toString(), Calculator.dateDiff(startDate, LocalDate.now()));
+    }
+
+    public String toString() {
+        return format("Goal(lbs): %.1f | Progress: %.1f | Duration(days): %d",
+                        targetWeight, getProgress(),
+                        Calculator.dateDiff(startDate, LocalDate.now()));
     }
 
 
-     */
 
 }

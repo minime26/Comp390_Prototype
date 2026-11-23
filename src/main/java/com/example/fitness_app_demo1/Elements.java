@@ -14,6 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 public final class Elements {
 
@@ -43,6 +44,21 @@ public final class Elements {
                 "-fx-border-radius: 10;");          //Rounded corners
         b.setMinWidth(Region.USE_PREF_SIZE);
         return b;
+    }
+
+    //Create confirmation alert
+    public static boolean createConfAlert(String title, String err) {
+        if (err == null || err.isEmpty())
+            return false;
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);     //create new err alert
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(err);
+
+        Optional<ButtonType> in = alert.showAndWait();
+        if (in.isPresent() && in.get() == ButtonType.OK)
+            return true;
+        return false;
     }
 
     //Create error alert

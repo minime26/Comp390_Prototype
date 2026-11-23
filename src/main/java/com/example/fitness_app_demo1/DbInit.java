@@ -25,7 +25,7 @@ public class DbInit {
             //User table
             s.execute("""
                 CREATE TABLE IF NOT EXISTS users (    
-                    user_id         TEXT NOT NULL PRIMARY KEY AUTOINCREMENT,  
+                    user_id         TEXT NOT NULL PRIMARY KEY,  
                     reg_date        TEXT NOT NULL,               --LocalDate -> "YYYY-MM-DD"
                     gender          TEXT NOT NULL,               --ENUM via .name()
                     pass            TEXT NOT NULL,               --password hash    

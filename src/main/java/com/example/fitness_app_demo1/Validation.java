@@ -28,22 +28,42 @@ public class Validation{
         }
     }
 
-    public static void checkAge(int age){
-        if(age < 12){
-            throw new IllegalArgumentException("Must be 12 years old or older to access this app");
+    public static void checkAge(String age){
+        int a;
+        try{
+            a = Integer.parseInt(age);
+        }catch(Exception e){
+            throw new IllegalArgumentException("invalid age");
+        }
+        if(a < 12 || a > 99){
+            throw new IllegalArgumentException("Must a valid age older than 11");
         }
     }
 
-    public static void checkHeight(double height){
-        if(height < 36){
+    public static int checkHeight(String height){
+        int h;
+        try{
+            h = Integer.parseInt(height);
+        }catch(Exception e){
+            throw new IllegalArgumentException("invalid height");
+        }
+        if(h < 36){
             throw new IllegalArgumentException("Must be a valid height greater than 3 feet");
         }
+        return h;
     }
 
-    public static void checkWeight(double weight){
-        if(weight < 0){
+    public static double checkWeight(String weight){
+        double w;
+        try{
+            w = Double.parseDouble(weight);
+        }catch(Exception e){
+            throw new IllegalArgumentException("invalid weight");
+        }
+        if(w < 0){
             throw new IllegalArgumentException("Weight must be positive");
         }
+        return w;
     }
 
 }

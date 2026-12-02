@@ -225,7 +225,7 @@ public class Controller {
                 regView.weightErrLabel.setText(s.getMessage());
             }
 
-            if(isEmpty()){
+            if(isEmpty_Reg()){
                 //send info to user manager
             }
 
@@ -494,7 +494,7 @@ public class Controller {
         }
     }
 
-    public boolean isEmpty(){
+    public boolean isEmpty_Reg(){
         if(regView.uNameErrLabel.getText().equals("") && 
         regView.pswdErrLabel.getText().equals("") && 
         regView.cpswdErrLabel.getText().equals("") && 

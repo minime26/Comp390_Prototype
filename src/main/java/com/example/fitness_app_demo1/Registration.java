@@ -20,6 +20,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,6 +63,14 @@ public class Registration {
     Label heightErrLabel;
     TextField weight;
     Label weightErrLabel;
+
+    //formfields
+
+
+    TextField username;
+    Label uNameErrLabel;
+
+    TextField password;
 
 
     //constructor

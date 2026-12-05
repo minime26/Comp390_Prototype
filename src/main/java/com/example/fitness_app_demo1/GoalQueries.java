@@ -20,9 +20,10 @@ public class GoalQueries {
 
 
     private static final String GET_GOALS = """
-                SELECT is_Active, start_weight,
+                SELECT is_active, start_weight,
                     current_weight, target_weight,
-                    start_date, end_date
+                    start_date, end_date, goal_id
+                    From goals
                 WHERE user_id = ? COLLATE NOCASE
             """;
 
@@ -35,14 +36,14 @@ public class GoalQueries {
     private static final String INSERT_GOAL = """
             INSERT INTO goals ( 
                 user_id, is_active, start_weight, current_weight,
-                target_weight, start_date, end_date, goal_id )
+                target_weight, start_date, end_date )
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """;
 
     private static final String UPDATE_GOAL = """
                 UPDATE goals
-                SET is_active = ?, start_weight = ?, target_weight = ?,
-                    start_date = ?, end_date = ?
+                SET is_active = ?, start_weight = ?, current_weight = ?,
+                     target_weight = ?, start_date = ?, end_date = ?
                 WHERE user_id = ? COLLATE NOCASE AND goal_id = ?
             """;
 

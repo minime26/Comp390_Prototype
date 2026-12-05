@@ -20,12 +20,12 @@ public class Goal implements Comparable<Goal> {
 
 
 
-    private User user;
+    private final User user;
     private boolean isActive;
     private int goalId = 0;
 
-    private double startWeight;
-    private double targetWeight;
+    private final double startWeight;
+    private final double targetWeight;
     private double currentWeight;       //acts as end weight if not active goal
 
     private LocalDate startDate;

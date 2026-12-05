@@ -1,13 +1,24 @@
 package com.example.fitness_app_demo1;
 
+/*
+Edits:
+Date        Name        Edits
+====        ====        ========================================
+12/1        Mo          Created class
+12/4        Mo          Completed class - separated from DashboardView
+
+
+ */
 import javafx.application.Platform;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.util.StringConverter;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class DbLogView {
 
@@ -32,29 +43,40 @@ public class DbLogView {
 
     public DbLogView() {
         LogView();      //Render log view
+        logSplitPane.setDividerPositions(0.4);
+        vert.setDividerPositions(0.5);
+        vert.setOrientation(Orientation.VERTICAL);
 
     }
 
+//-----------_Getters-----------------------------
+    public SplitPane getRootNode() {return this.vert; }
 
+    public ListView<DailyLog> getListView() {return this.list; }
+    public StackPane getChartBox() {return this.lowBox;}
 
-
+    //add log elements
+    public DatePicker getLogDatePicker() {return this.datePicker; }
+    public TextField getLogWeight() {return this.weight; }
+    public TextField getLogSteps() {return this.steps; }
+    public TextField getLogCals() {return this.calIntake; }
+    public ComboBox<DailyLog.Activity> getLogActivity() {return this.activity; }
+    public TextField getLogDuration() {return this.dur; }
+    public Button getAddLog() {return this.addLog; }
 
 
 
 
 
     public void LogView() {
-        //Splitpane for log view
-        logSplitPane = new SplitPane();
-        logSplitPane.setDividerPositions(0.4);
 
         //Left box
         VBox logLeftBox = new VBox(10);
         logLeftBox.setPadding(new Insets(0,0,5,0));
         logLeftBox.setAlignment(Pos.TOP_LEFT);
 
-        //Account header
-        Label logHeader = new Label("Log");
+        // header
+        Label logHeader = new Label("Most Recent Log");
         logHeader.setStyle("-fx-font-size: 16;" + "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-underline: false;" +
                 "-fx-font-weight: bold;" + "-fx-border-color: #cfc4c4;" + "-fx-background-color: transparent;" +
                 "-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-padding: 5;");
@@ -62,8 +84,8 @@ public class DbLogView {
         HBox logLeftSplitTop = new HBox(10);
         logLeftSplitTop.setMaxWidth(Double.MAX_VALUE);
         logLeftSplitTop.getChildren().add(logHeader);           //Add account label to hbox
-        logLeftSplitTop.setStyle("-fx-padding: 0 0 5 0;" + "-fx-background-color: #c3b7b7;" + "-fx-alignment: center");
-        logLeftSplitTop.setMaxWidth(Double.MAX_VALUE);
+        logLeftSplitTop.setStyle("-fx-padding: 0 0 5 0;" +
+                "-fx-background-color: #c3b7b7;" + "-fx-alignment: center");
 
         mainlog = new Label();        //User log will be loaded into this label
         mainlog.setStyle("-fx-font-size: 18;" + "-fx-font-family: 'Segoe UI', 'Arial';" +
@@ -79,7 +101,7 @@ public class DbLogView {
         rightBox.setAlignment(Pos.TOP_LEFT);
 
 
-        Label logTitle = new Label("User Logs...");     //title for rightbox
+        Label logTitle = new Label("All Logs...");     //title for rightbox
         logTitle.setStyle("-fx-font-size: 16;" + "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-underline: false;" +
                 "-fx-font-weight: bold;" + "-fx-border-color: #cfc4c4;" + "-fx-background-color: transparent;" +
                 "-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-padding: 5;");
@@ -141,6 +163,29 @@ public class DbLogView {
         lowBox = new StackPane();       //will be used for Loading barchart
 
         vert.getItems().addAll(logSplitPane, lowBox);  //Add top splitpane and bottom pane to stackpane
+    }
+
+
+    public void clearAddLog() {
+        getLogDatePicker().setValue(LocalDate.now());
+        getLogWeight().clear();
+        getLogSteps().clear();
+        getLogCals().clear();
+        getLogDuration().clear();
+
+        getLogActivity().setValue(null);
+        getLogActivity().setPromptText("Activity");
+        getLogActivity().requestLayout();
+
+        //Clear any lingering error styling
+        Elements.clearErStyle(List.of(
+                getLogDatePicker(),
+                getLogWeight(),
+                getLogSteps(),
+                getLogCals(),
+                getLogActivity(),
+                getLogDuration()
+        ));
     }
 
 }

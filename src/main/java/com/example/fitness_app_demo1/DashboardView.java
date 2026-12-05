@@ -34,7 +34,7 @@ public class DashboardView {
 
     //Top bar
     Label usernameTl;
-    ComboBox<String> views;
+    ComboBox<String> views = new ComboBox<>();
     Button logoutB;
     SplitPane vert = new SplitPane();                   //(Profile | logs) / Visual data
 
@@ -53,19 +53,7 @@ public class DashboardView {
 //===log view
 //RightBox - logs
     SplitPane logSplitPane = new SplitPane();
-    ListView<DailyLog> list;            //Listview to view logs
-    Label mainlog;
-    //add log
-    DatePicker datePicker;
-    TextField weight;
-    TextField steps;
-    TextField calIntake;
-    //workout (optional)
-    ComboBox<DailyLog.Activity> activity;
-    TextField dur;
-    Button addLog;      //add log button
-    //Lower - vert splitpane
-    StackPane lowBox;
+
 
 //----------------Constructor-------------------------------------------------
     public DashboardView(Controller c) {
@@ -76,11 +64,14 @@ public class DashboardView {
         vert.setOrientation(Orientation.VERTICAL);      //Set orientation - verticle
         buildTopBar();          //Create top and center panes on UI
         buildCenterPane();
+
     }
 
 //---------------Getters--------------------------------
+    public ComboBox<String> getViews() {return this.views;}
     public BorderPane getRootNode() { return this.root; }
     public SplitPane getSplitPane() { return this.splitPane; }
+    public SplitPane getVert() {return this.vert;}
     //top bar
     public Label getUsernameTl() { return this.usernameTl; }
     public Button getLogoutTb() { return this.logoutB; }
@@ -88,19 +79,8 @@ public class DashboardView {
     //left bar of splitpane
     public Label getProfileLl() { return this.profile; }
 
-    //Right box of splitpane
-    public ListView<DailyLog> getListView() { return this.list;}
-        //add log elements
-    public DatePicker getLogDatePicker() {return this.datePicker; }
-    public TextField getLogWeight() {return this.weight; }
-    public TextField getLogSteps() {return this.steps; }
-    public TextField getLogCals() {return this.calIntake; }
-    public ComboBox<DailyLog.Activity> getLogActivity() {return this.activity; }
-    public TextField getLogDuration() {return this.dur; }
-    public Button getAddLog() {return this.addLog; }
-
     //Lower - ver splitpane
-    public StackPane getLowBox() {return lowBox; }
+    public StackPane getLowBox() {return profileLowBox; }
 
 
     //Create topbar - Profile: "username"       Logout

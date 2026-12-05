@@ -35,8 +35,11 @@ public class Controller {
 
     //Reference to different screens
     private LoginView loginView;
-    private DashboardView dbView;
+
     private Registration regView;
+
+    private DashboardView dbView;
+    private DbLogView logView;
 
 
     //Attributes to determine active view/user
@@ -57,6 +60,7 @@ public class Controller {
         loginListeners(loginView);                   //Attach listeners/triggers
         Platform.runLater(() -> loginView.getRootNode().requestFocus());    //Retain focus on root pane
         manager = new UserManager();
+
     }
 
     //Constructor - accepts the main stage and manager
@@ -68,6 +72,18 @@ public class Controller {
         loginListeners(loginView);                   //Attach listeners/triggers
         Platform.runLater(() -> loginView.getRootNode().requestFocus());    //Retain focus on root pane
         this.manager = m;
+
+        //Mock User for testing
+        /*
+        User test = new User("test_user", "Password2026!",  "test", "test",
+                20, User.Gender.MALE, 66, 150, 140);
+        System.out.println("Created User");
+        if (manager.addUserDb(test) instanceof User) System.out.println("Added to db Successfully.");
+
+         */
+
+        User test = manager.authenticateDb("test_user", "Password2026!");
+        if (test != null) System.out.println("User info loaded successfully");
     }
 
 
@@ -128,7 +144,7 @@ public class Controller {
         });
 
         //on add log click...
-        dbView.getAddLog().setOnAction(e -> {
+        logView.getAddLog().setOnAction(e -> {
             DailyLog newLog = addLog();
             if (newLog == null) return;     //Check for errors
 
@@ -141,6 +157,20 @@ public class Controller {
             else {
                 Elements.createErrorAlert(s);       //Display error prompt
             }
+        });
+
+        //on log view click...
+        dbView.getViews().valueProperty().addListener((observable, oldValue, newValue) -> {
+            if (oldValue == newValue) return;
+            switch (newValue) {
+                case "Profile":
+                    dbView.getRootNode().setCenter(dbView.getVert());
+                    break;
+                case "Logs":
+                    dbView.getRootNode().setCenter(logView.getRootNode());
+                    break;
+            }
+
         });
 
     }
@@ -178,7 +208,8 @@ public class Controller {
 //-----------Switch views---------------------------
     public void switchToDashboard() {               //Switches to user Dashboard view
         dbView = new DashboardView(this);
-        dbView.getListView().setItems(obLogs);              //Connect obLogs to list view
+        logView = new DbLogView();              //init log view
+        logView.getListView().setItems(obLogs);              //Connect obLogs to list view
         updateLogs();                                     //Load Obserablelist with user logs
         dbView.getProfileLl().setText(user.toString());     //Load left box with user data
         dbView.getUsernameTl().setText(user.getUserName());  //Display username in top left
@@ -278,7 +309,7 @@ public class Controller {
             obLogs.clear();
             return;
         }
-        ListView<DailyLog> view = dbView.getListView();
+        ListView<DailyLog> view = logView.getListView();
 
         setUIlogs();            //Update Observable list
 
@@ -288,10 +319,12 @@ public class Controller {
     }
 
     public void logOut() {
+
         user = null;                    //Set user to null
         switchToLogin();
         updateLogs();                   //Clear obLogs
         dbView = null;                  //Reset DB
+        chart = null;                   //reset chart
     }
 
     public void loadChart() {       //load chart on the bottom of vert splitpane in dashboard
@@ -306,7 +339,7 @@ public class Controller {
             chart = new LineChart<>(xA, yA);        //create new line chart
         }
         updateChart();          //load chart
-        dbView.getLowBox().getChildren().add(chart);        //add chart to the lower part of the vert splitpane
+        logView.getChartBox().getChildren().add(chart);        //add chart to the lower part of the vert splitpane
     }
 
     public void updateChart() {
@@ -328,58 +361,58 @@ public class Controller {
 
     //return a log after validating user input
     public DailyLog addLog() {
-        LocalDate date = dbView.getLogDatePicker().getValue();
+        LocalDate date = logView.getLogDatePicker().getValue();
         if (Calculator.dateDiff(user.getRegDate(), date) < 0) {
-            Elements.applyErStyle(dbView.getLogDatePicker());      //highlight red
+            Elements.applyErStyle(logView.getLogDatePicker());      //highlight red
             Elements.createErrorAlert("Date cannot be past the registration date.");
             return null;
         }
-        Elements.clearErStyle(dbView.getLogDatePicker());       //clear error style
+        Elements.clearErStyle(logView.getLogDatePicker());       //clear error style
 
         double weight;
         try {       //get weight
-            weight = Double.parseDouble(dbView.getLogWeight().getText());
+            weight = Double.parseDouble(logView.getLogWeight().getText());
         } catch (NumberFormatException e) {
-            Elements.applyErStyle(dbView.getLogWeight());
+            Elements.applyErStyle(logView.getLogWeight());
             Elements.createErrorAlert("Weight must be a valid number.");
             return null;
         }
-        Elements.clearErStyle(dbView.getLogWeight());
+        Elements.clearErStyle(logView.getLogWeight());
 
         int steps;
         try {       //get steps
-            steps = Integer.parseInt(dbView.getLogSteps().getText());
+            steps = Integer.parseInt(logView.getLogSteps().getText());
         } catch (NumberFormatException e) {
-            Elements.applyErStyle(dbView.getLogSteps());
+            Elements.applyErStyle(logView.getLogSteps());
             Elements.createErrorAlert("Steps must be a valid whole number.");
             return null;
         }
-        Elements.clearErStyle(dbView.getLogSteps());
+        Elements.clearErStyle(logView.getLogSteps());
 
         int cals;
         try {       //get calorie consumed
-            cals = Integer.parseInt(dbView.getLogCals().getText());
+            cals = Integer.parseInt(logView.getLogCals().getText());
         } catch (NumberFormatException e) {
-            Elements.applyErStyle(dbView.getLogCals());
+            Elements.applyErStyle(logView.getLogCals());
             Elements.createErrorAlert("Calories must be a valid whole number.");
             return null;
         }
-        Elements.clearErStyle(dbView.getLogCals());
+        Elements.clearErStyle(logView.getLogCals());
 
         int dur = 0;
         DailyLog.Activity activity;
 
-        if (dbView.getLogActivity().getValue() != null) {       //check for activity input
-            if (dbView.getLogDuration().getText().isBlank() ||
-                    !dbView.getLogDuration().getText().matches("^[1-9]\\d*$")) {
-                Elements.applyErStyle(dbView.getLogDuration());
+        if (logView.getLogActivity().getValue() != null) {       //check for activity input
+            if (logView.getLogDuration().getText().isBlank() ||
+                    !logView.getLogDuration().getText().matches("^[1-9]\\d*$")) {
+                Elements.applyErStyle(logView.getLogDuration());
                 Elements.createErrorAlert("Duration must be a positive number when an activity is selected.");
                 return null;
             } else {        //get activity info if no error
-                Elements.clearErStyle(dbView.getLogActivity());
-                Elements.clearErStyle(dbView.getLogDuration());
-                activity= dbView.getLogActivity().getValue();
-                dur = Integer.parseInt(dbView.getLogDuration().getText());
+                Elements.clearErStyle(logView.getLogActivity());
+                Elements.clearErStyle(logView.getLogDuration());
+                activity= logView.getLogActivity().getValue();
+                dur = Integer.parseInt(logView.getLogDuration().getText());
                 return new DailyLog(user, date, weight, steps, cals, activity, dur);    //return log with activity
             }
         }
@@ -389,25 +422,7 @@ public class Controller {
 //***************move to dashboard class******************
     //clear add log fields
     public void clearAddLog() {
-        dbView.getLogDatePicker().setValue(LocalDate.now());
-        dbView.getLogWeight().clear();
-        dbView.getLogSteps().clear();
-        dbView.getLogCals().clear();
-        dbView.getLogDuration().clear();
-
-        dbView.getLogActivity().setValue(null);
-        dbView.getLogActivity().setPromptText("Activity");
-        dbView.getLogActivity().requestLayout();
-
-        //Clear any lingering error styling
-        Elements.clearErStyle(List.of(
-                dbView.getLogDatePicker(),
-                dbView.getLogWeight(),
-                dbView.getLogSteps(),
-                dbView.getLogCals(),
-                dbView.getLogActivity(),
-                dbView.getLogDuration()
-        ));
+        logView.clearAddLog();
     }
 
 
@@ -416,7 +431,7 @@ public class Controller {
 
 
 //---------------------------------Methods for testing only----------------------------------------------------------------
-
+/*
     //Preload data
     public User preload(String username){
         int p = Character.getNumericValue(username.charAt(username.length()-1));        //get the correct profile
@@ -459,7 +474,7 @@ public class Controller {
     }
 
 
-
+*/
 
 
 

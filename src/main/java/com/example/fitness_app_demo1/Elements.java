@@ -42,7 +42,7 @@ public final class Elements {
         Button b = new Button(prompt);
         b.setStyle("-fx-border-color: #746f6f;" + "-fx-background-radius: 10;" +
                 "-fx-border-radius: 10;");          //Rounded corners
-        b.setMinWidth(Region.USE_PREF_SIZE);
+        b.setMinWidth(Region.USE_PREF_SIZE);   //dont shrink beyond preferred width
         return b;
     }
 

@@ -23,10 +23,11 @@ public final class Calculator {
     private static int logId = 1;
     private static int goalId = 1;
     //regex to match
-    public static final  String posIntRx = "^[1-9]\\d*$";
+    public static final String posIntRx = "^[1-9]\\d*$";
     public static final String posDoubleRgx = "^[1-9]\\d*(?:\\.\\d+)?$";
 
-    private Calculator() {}             //Avoid instantiation, Calculator object not needed
+    private Calculator() {
+    }             //Avoid instantiation, Calculator object not needed
 
     //-------------------Utilites--------------calc = shortened calculate----------------------------
 
@@ -34,6 +35,7 @@ public final class Calculator {
     public static int generateLogId() {
         return logId++;
     }
+
     public static int generateGoalId() {
         return goalId++;
     }
@@ -41,7 +43,7 @@ public final class Calculator {
     //BMI = (lbs*703) / inches(height)^2
     public static double calcBmi(double weight, double height) {
         if (height < 1) throw new IllegalArgumentException("Invalid height.");
-        return (weight*703) / Math.pow(height, 2);
+        return (weight * 703) / Math.pow(height, 2);
     }
 
     //----Calories burned from just steps and no workout -- Weight-adjusted
@@ -60,7 +62,7 @@ public final class Calculator {
 
         int calsFromWo = (int) (met * weight_kg * duration_hr);      //Burned from activity
 
-        int remainingSteps = Math.max(0, steps-woSteps);        //Get remaining steps
+        int remainingSteps = Math.max(0, steps - woSteps);        //Get remaining steps
         int calsFromSteps = calcCalsBurned(remainingSteps, weight); //Burned from steps
 
         return calsFromSteps + calsFromWo;              //Return total burned.
@@ -76,13 +78,11 @@ public final class Calculator {
         double curDif = goal.getStartWeight() - goal.getCurrentWeight();
         double origDif = goal.getStartWeight() - goal.getTargetWeight();
 
-        double progress =   (curDif/origDif) * 100;
+        double progress = (curDif / origDif) * 100;
 
         return Math.max(0.0, Math.min(100, progress));        //clamp progress
 
     }
-
-
 
 
 //-------------------Helper Methods-----------------------------------------------------------------------------
@@ -124,7 +124,7 @@ public final class Calculator {
     public static int calcCalsBurned(DailyLog log) {
         if (log.getWoDuration() != null && log.getWoDuration() > 0) {
             //cals burned = steps + workout
-            return calcCalsBurned(log.getWorkout(), log.getWoDuration(),log.getSteps(), log.getWeight());
+            return calcCalsBurned(log.getWorkout(), log.getWoDuration(), log.getSteps(), log.getWeight());
         }
         //cals burned from steps only
         return calcCalsBurned(log.getSteps(), log.getWeight());
@@ -135,11 +135,12 @@ public final class Calculator {
         LocalDate date = LocalDate.of(yyyy, mo, dd);
         return date;
     }
+
     public static LocalDate toLocalDate(String mo, String dd, String yyyy) {
         int m = Integer.parseInt(mo.trim());
         int d = Integer.parseInt(dd.trim());
         int y = Integer.parseInt(yyyy.trim());
-        String sDate = String.format("%02d/%02d/%04d",m, d, y);
+        String sDate = String.format("%02d/%02d/%04d", m, d, y);
         return toLocalDate(m, d, y);
 
     }
@@ -155,7 +156,7 @@ public final class Calculator {
 
     //Convert to int / double
     public static int parseInt(String str) {
-        if (str==null || str.isBlank())
+        if (str == null || str.isBlank())
             throw new IllegalArgumentException("Invalid number entered.");
         try {
             return Integer.parseInt(str.trim());
@@ -187,15 +188,14 @@ public final class Calculator {
     }
 
 
-
     //------------Graphing utilities----------------------
 
 
-    public static List<DataPoint> getWeightPoints(User user) {
-        List<DataPoint> points = new ArrayList<>();
+    public static List<DataPoint<Integer, Double>> getWeightPoints(User user) {
+        List<DataPoint<Integer, Double>> points = new ArrayList<>();
         points.add(new DataPoint(1, user.getStartWeight()));     //starting weights as first point (day 1, startWeight)
 
-        if(user.getLogs().isEmpty())        //If no logs for user, return first point
+        if (user.getLogs().isEmpty())        //If no logs for user, return first point
             return points;
 
         for (DailyLog i : user.getLogs()) {
@@ -208,6 +208,23 @@ public final class Calculator {
 
     }
 
+    public static List<DataPoint<String, Double>> getBarChartPoints(User user) {
+        List<DataPoint<String, Double>> points = new ArrayList<>();
+
+        if (user.getGoals().isEmpty()) return points;
+
+        for (Goal g : user.getGoals()) {
+            String start = g.getStartDate().format(Elements.formatter);
+            Double progress = g.getProgress();
+            points.add(new DataPoint<>(start, progress));
+        }
+        return points;
+    }
+
+    public static double getProgressBarP(Goal goal) {
+        double p = goal.getProgress() / 100;
+        return Math.max(0, Math.min(100,p));
+    }
 
 
 }

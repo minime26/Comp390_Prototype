@@ -170,7 +170,7 @@ public class DailyLog implements Comparable<DailyLog> {
         StringBuilder log = new StringBuilder("Date: ").append(logDate).append(" | ");
         log.append("Weight(lbs): ").append(wgt).append(" | ");
         log.append("Steps: ").append(steps).append(" | ");
-        log.append("Calories Intake: ").append(calsConsumed).append(" | ");
+        log.append("Intake: ").append(calsConsumed).append(" | ");
         //Optional fields
         if (workout != null) {
             int hrs = workoutDuration/60;
@@ -178,10 +178,10 @@ public class DailyLog implements Comparable<DailyLog> {
             String d = String.format("%02d:%02d",hrs, mins);        //hh:mm
 
             log.append("Workout: ").append(workout).append(" | ");
-            log.append("Duration(hh:mm): ").append(d).append(" | ");
+            log.append("(hh:mm): ").append(d).append(" | ");
         }
         //Cals burned & BMI
-        log.append("Calories Burned: ").append(calsBurned).append(" | ");
+        log.append("Burned: ").append(calsBurned).append(" | ");
         log.append("BMI: ").append(bmi);
 
         return log.toString();
@@ -195,8 +195,8 @@ public class DailyLog implements Comparable<DailyLog> {
 
         StringBuilder s = new StringBuilder("Date: ").append(logDate);
         s.append("\n").append("Steps: ").append(steps);
-        s.append("    |    Weight(lbs): ").append(wgt).append("\n");
-        s.append("Calories Consumed: ").append(calsConsumed).append("    |    ");
+        s.append("\nWeight(lbs): ").append(wgt).append("\n");
+        s.append("Calories Consumed: ").append(calsConsumed).append("\n");
         s.append("Calories Burned: ").append(calsBurned);
         //Optional fields
         if (workout != null) {
@@ -204,10 +204,10 @@ public class DailyLog implements Comparable<DailyLog> {
             int mins = workoutDuration%60;
             String d = String.format("%02d:%02d",hrs, mins);        //hh:mm
 
-            s.append("Workout: ").append(workout).append("    |    ");
+            s.append("\nWorkout: ").append(workout).append("\n");
             s.append("Duration(hh:mm): ").append(d).append("\n");
         }
-        s.append("BMI: ");
+        s.append("BMI: ").append(bmi);
 
         return s.toString();
     }

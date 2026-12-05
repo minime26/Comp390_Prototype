@@ -9,6 +9,9 @@ Date        Name        Edits
                         Added instance fields to set up triggers for login/DB
 10/25       Mo          Added listers/triggers for logout and to retain focus on root pane when user clicks away.
 10/25       Mo          Added second constructor to accept a UserManager
+12/4        Mo          updated methods to update both logs and goals listview and related labels
+                        added progress bar, bar chart, and line chart to respective page view
+
 
  */
 
@@ -17,16 +20,17 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
+import javafx.scene.chart.*;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Controller {
 
@@ -39,6 +43,7 @@ public class Controller {
     private Registration regView;
 
     private DashboardView dbView;
+    private DbGoalView goalView;
     private DbLogView logView;
 
 
@@ -47,9 +52,21 @@ public class Controller {
     private Scene scene;                    //Scene to add to
     private User user;                      //Current user;
 
-    //Fields - Dashboard
+    //account view components
+
+
+    //Log view components
     private ObservableList<DailyLog> obLogs = FXCollections.observableArrayList();
-    private LineChart<Number, Number> chart;
+    private LineChart<Number, Number> chart;    //line-chart for logs
+
+    //goal view components
+    private ObservableList<Goal> obGoals = FXCollections.observableArrayList();
+    ProgressBar progress;
+
+    //account view
+    private BarChart<String, Number> goalsBarChart;       //progress-bar for goals
+
+    //
 
     //Constructor - accepts the main stage and creates a loginScene
     public Controller (Stage stage) {
@@ -74,16 +91,18 @@ public class Controller {
         this.manager = m;
 
         //Mock User for testing
-        /*
+/*
         User test = new User("test_user", "Password2026!",  "test", "test",
                 20, User.Gender.MALE, 66, 150, 140);
         System.out.println("Created User");
         if (manager.addUserDb(test) instanceof User) System.out.println("Added to db Successfully.");
+*/
 
-         */
 
         User test = manager.authenticateDb("test_user", "Password2026!");
-        if (test != null) System.out.println("User info loaded successfully");
+        user = test;
+        preload();
+        switchToDashboard();
     }
 
 
@@ -159,12 +178,15 @@ public class Controller {
             }
         });
 
-        //on log view click...
+        //on log view click... display the chosen view
         dbView.getViews().valueProperty().addListener((observable, oldValue, newValue) -> {
-            if (oldValue == newValue) return;
+            if (Objects.equals(oldValue, newValue)) return; //if selection hasnt changed
             switch (newValue) {
                 case "Profile":
                     dbView.getRootNode().setCenter(dbView.getVert());
+                    break;
+                case "Goals":
+                    dbView.getRootNode().setCenter(goalView.getRootNode());
                     break;
                 case "Logs":
                     dbView.getRootNode().setCenter(logView.getRootNode());
@@ -208,11 +230,21 @@ public class Controller {
 //-----------Switch views---------------------------
     public void switchToDashboard() {               //Switches to user Dashboard view
         dbView = new DashboardView(this);
-        logView = new DbLogView();              //init log view
-        logView.getListView().setItems(obLogs);              //Connect obLogs to list view
-        updateLogs();                                     //Load Obserablelist with user logs
+
+        //update account view
         dbView.getProfileLl().setText(user.toString());     //Load left box with user data
         dbView.getUsernameTl().setText(user.getUserName());  //Display username in top left
+        //update log view
+        logView = new DbLogView();              //init log view
+        logView.getMainlog().setText(user.getLatestLog().Summary());
+        logView.getListView().setItems(obLogs);              //Connect obLogs to list view
+        //update goal view
+        goalView = new DbGoalView();            //init goal view
+        goalView.getMaingoal().setText(user.getActiveGoal().Summary());
+        goalView.getListView().setItems(obGoals);       //connect obgoals to listview
+
+        updateLogs();                                     //Load Obserablelist with user logs
+
         scene.setRoot(dbView.getRootNode());                //set Scene to dashboard view
         loadChart();                                        //load chart based on user data
         dbListeners();                                      //Set up listeners/triggers
@@ -302,20 +334,27 @@ public class Controller {
 
     public void setUIlogs() {       //Updates ObserveableList with current user logs
         obLogs.setAll(user.getLogs());                  //Arraylist -> ObservableArrayList
+        obGoals.setAll(user.getGoals());                //set goals in goal view
+
     }
 
     public void updateLogs() {
         if (user == null) {        //Check if user is null, clear logs
             obLogs.clear();
+            obGoals.clear();
             return;
         }
-        ListView<DailyLog> view = logView.getListView();
+        ListView<DailyLog> logview = logView.getListView();
+        ListView<Goal> goalview = goalView.getListView();
 
         setUIlogs();            //Update Observable list
 
-        int last = obLogs.size() - 1;       //Show latest logs
-        if (last >= 0)
-            Platform.runLater(() -> view.scrollTo(last));       //Run after UI loads
+        int lastLog = obLogs.size() - 1;       //Show latest logs
+        if (lastLog >= 0)
+            Platform.runLater(() -> logview.scrollTo(lastLog));       //Run after UI loads
+        int lastGoal = obGoals.size() - 1;       //Show latest logs
+        if (lastGoal >= 0)
+            Platform.runLater(() -> goalview.scrollTo(lastGoal));       //Run after UI loads
     }
 
     public void logOut() {
@@ -324,38 +363,92 @@ public class Controller {
         switchToLogin();
         updateLogs();                   //Clear obLogs
         dbView = null;                  //Reset DB
-        chart = null;                   //reset chart
+        goalView = null;                //reset goalView
+        logView = null;                 //reset logView
+
+        chart = null;                   //reset logs line-chart
+        progress = null;
+        goalsBarChart = null;
+
     }
 
     public void loadChart() {       //load chart on the bottom of vert splitpane in dashboard
         if (user == null)
             throw new IllegalArgumentException("User cannot be null.");
 
+        //line chart - logs view
+        int logs = user.getLogs().size();
+        int weeks = logs/7;
+        int t;
+        if (weeks <= 2)
+            t = 1;
+        else if (weeks <= 8)
+            t = 3;
+        else if (weeks <= 24)
+            t = 10;
+        else if (weeks <= 52)
+            t = 15;
+        else
+            t = 30;
+
         if (chart == null) {            //create chart on first load
             NumberAxis xA = new NumberAxis();       //labels for the axis
             xA.setLabel("Day");
+            xA.setTickUnit(t);
             NumberAxis yA = new NumberAxis();
             yA.setLabel("Weight (lbs)");
             chart = new LineChart<>(xA, yA);        //create new line chart
         }
-        updateChart();          //load chart
         logView.getChartBox().getChildren().add(chart);        //add chart to the lower part of the vert splitpane
+
+        //bar chart - goals view
+        if (goalsBarChart == null) {
+            CategoryAxis xA = new CategoryAxis();
+            xA.setLabel("Goal Start Date");
+            NumberAxis yA = new NumberAxis(0, 100, 10);
+            yA.setLabel("Completion %");
+            goalsBarChart = new BarChart<>(xA, yA);
+        }
+        dbView.getLowBox().getChildren().add(goalsBarChart);     //add barchart to lower splitpane box
+
+        //progress bar - account view
+        if (progress == null) {
+            //show progress of current goal by default
+            progress = new ProgressBar(Calculator.getProgressBarP(user.getActiveGoal()));
+            String title = getProgressBarTitle(user.getActiveGoal(), goalView);
+            goalView.getProgressBarTitle().setText(title);
+            progress.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        }
+        goalView.getProgressBox().getChildren().addAll(progress, goalView.getProgressBarTitle());
+
+        updateChart();          //load chart
+
     }
 
     public void updateChart() {
         if (chart == null) return;
-
+        //line chart
         chart.getData().clear();        //Clear previous data
-        List<DataPoint> points = Calculator.getWeightPoints(user);      //get user data points
-
+        List<DataPoint<Integer, Double>> points = Calculator.getWeightPoints(user);      //get user data points
         //build new series
         XYChart.Series<Number, Number> weightSeries = new XYChart.Series<>();       //create new series
         weightSeries.setName("Weight Progress");
 
-        for (DataPoint p : points) {        //get data point
+        for (DataPoint<Integer, Double> p : points) {        //get data point
             weightSeries.getData().add(new XYChart.Data<>(p.x(), p.y()));   //create new XYChart.Data(p.x, p.y) and add to series
         }
         chart.getData().add(weightSeries);      //add series to chart
+
+        //bar chart
+        goalsBarChart.getData().clear();
+        List<DataPoint<String, Double>> barChartPts = Calculator.getBarChartPoints(user);
+        XYChart.Series<String, Number> goalSeries = new XYChart.Series<>();
+        for (DataPoint<String, Double> p : barChartPts) {
+            goalSeries.getData().add(new XYChart.Data<>(p.x(), p.y()));     //(date, progress)
+        }
+        goalsBarChart.getData().add(goalSeries);
+
+
     }
 
 
@@ -431,50 +524,34 @@ public class Controller {
 
 
 //---------------------------------Methods for testing only----------------------------------------------------------------
-/*
+
     //Preload data
-    public User preload(String username){
-        int p = Character.getNumericValue(username.charAt(username.length()-1));        //get the correct profile
+    public void preload(){
+        User p1 = user;
+
         LocalDate date = LocalDate.of(2026,10,1);
         LocalDate date1 = date.plusDays(1);
         LocalDate date2 = date.plusDays(2);
         LocalDate date3 = date.plusDays(3);
 
-        if (p == 1) {
-            //Create user
-            User p1 = new User(username, date, "John",
-                    "Smith", 25, User.Gender.MALE, 68, 150, 130);
 
-            //Create logs and add to user's profile
-            DailyLog log1 = new DailyLog(p1, date1, 150, 5500, 2000,
-                    DailyLog.Activity.CYCLING, 25);
-            DailyLog log2 = new DailyLog(p1, date2, 150, 6000, 1900,
-                    DailyLog.Activity.CYCLING, 25);
-            DailyLog log3 = new DailyLog(p1, date3, 148, 6500, 1800,
-                    DailyLog.Activity.CYCLING, 25);
-            p1.addLog(log1); p1.addLog(log2); p1.addLog(log3);      //Add logs
-            return p1;
-        }
-        else
-        {
-            //Create user
-            User p2 = new User(username, date, "Jane",
-                    "Smith", 25, User.Gender.FEMALE, 62, 120, 110);
+        //Create logs and add to user's profile
+        DailyLog log1 = new DailyLog(p1, date1, 150, 5500, 2000,
+                DailyLog.Activity.CYCLING, 25);
+        DailyLog log2 = new DailyLog(p1, date2, 150, 6000, 1900,
+                DailyLog.Activity.CYCLING, 25);
+        DailyLog log3 = new DailyLog(p1, date3, 148, 6500, 1800,
+                DailyLog.Activity.CYCLING, 25);
+        p1.addLog(log1); p1.addLog(log2); p1.addLog(log3);      //Add logs
 
-            //Create logs and add to user's profile
-            DailyLog log1 = new DailyLog(p2, date1, 120, 5500, 2000,
-                    DailyLog.Activity.CYCLING, 25);
-            DailyLog log2 = new DailyLog(p2, date2, 120, 6000, 1900,
-                    DailyLog.Activity.CYCLING, 25);
-            DailyLog log3 = new DailyLog(p2, date3, 119, 6500, 1800,
-                    DailyLog.Activity.CYCLING, 25);
-            p2.addLog(log1); p2.addLog(log2); p2.addLog(log3);      //Add logs
-            return p2;
-        }
     }
 
 
-*/
+    //set goal title
+    public static String getProgressBarTitle(Goal goal, DbGoalView goalView) {
+        int days = Calculator.dateDiff(goal.getStartDate(), LocalDate.now())+1;
+        return String.format("Completion %% => %.1f lbs%n\t\t\tDay %d", goal.getTargetWeight(), days);
+    }
 
 
 

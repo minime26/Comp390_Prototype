@@ -29,13 +29,14 @@ public class DbGoalView {
     private Button addGoal;
 
     //lower vert pane
+    Label title = new Label();
     StackPane progressBox = new StackPane();        //holds progress bar
 
     public DbGoalView() {
         goalView();
         goalSplitPane.setDividerPositions(0.4);
 
-        vert.setDividerPositions(0.5);  //vertical pane {50/50}
+        vert.setDividerPositions(0.8);  //vertical pane {50/50}
         vert.setOrientation(Orientation.VERTICAL);
 
     }
@@ -43,6 +44,7 @@ public class DbGoalView {
 //-----------_Getters-----------------------------
     public SplitPane getRootNode() { return this.vert; }
     public SplitPane getGoalSplitPane() { return this.goalSplitPane; }
+    public Label getProgressBarTitle() {return this.title; }
 
     //nodes that hold goal info
     public Label getMaingoal() { return this.maingoal; }
@@ -52,8 +54,13 @@ public class DbGoalView {
     public TextField getTargetWeight() {return this.targetWeight; }
     public Button getAddGoal() { return this.addGoal; }
 
+    public StackPane getProgressBox() {return this.progressBox;}
+
 
     public void goalView() {
+        title.setStyle("-fx-font-style: italic; -fx-font-weight: bold;"+
+                "-fx-font-size: 18");
+
         //left-top
         VBox goalLeftBox = new VBox(10);
         goalLeftBox.setPadding(new Insets(0, 0, 5, 0));
@@ -85,7 +92,7 @@ public class DbGoalView {
         rightBox.setAlignment(Pos.TOP_LEFT);
 
 
-        Label goalTitle = new Label("All Logs...");     //title for rightbox
+        Label goalTitle = new Label("All Goals...");     //title for rightbox
         goalTitle.setStyle("-fx-font-size: 16;" + "-fx-font-family: 'Segoe UI', 'Arial';" + "-fx-underline: false;" +
                 "-fx-font-weight: bold;" + "-fx-border-color: #cfc4c4;" + "-fx-background-color: transparent;" +
                 "-fx-border-radius: 15;" + "-fx-background-radius: 15;" + "-fx-padding: 5;");
@@ -97,7 +104,7 @@ public class DbGoalView {
         //add goal option---------------
         HBox addLogView = new HBox(5);
 
-        targetWeight = Elements.createTextField("Goal weight (lbs)", 3);
+        targetWeight = Elements.createTextField("Weight Goal (lbs)", 9);
         targetWeight.setTextFormatter(new TextFormatter<>(c -> {
             //reject any non-number inputs
             String text = c.getControlNewText();        //read input
@@ -114,7 +121,7 @@ public class DbGoalView {
         Region spacer = new Region();       //spacer to separate add goal button
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        addGoal = Elements.createButton("Add Log");  //create add log button
+        addGoal = Elements.createButton("Add Goal");  //create add log button
         addGoal.setStyle("-fx-padding: 3 5 3 5");
         //add all to HBox
         addLogView.getChildren().addAll(targetWeight,spacer, addGoal);

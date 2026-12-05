@@ -5,6 +5,7 @@ Edits:
 Date        Name        Edits
 ====        ====        ========================================
 11/22       Mo          Created class
+12/4        Mo          updated constructor to connect with db properly
 
 
  */

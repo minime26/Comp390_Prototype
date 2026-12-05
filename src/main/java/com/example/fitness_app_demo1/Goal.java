@@ -38,6 +38,7 @@ public class Goal implements Comparable<Goal> {
         this.user = user;
         this.startWeight = startWeight;
         this.targetWeight = targetWeight;
+        this.startDate = startDate;
     }
     //secondary constructor - creates log using user's current weight as startweight
     public Goal(User user, double targetWeight, LocalDate startDate) {
@@ -48,7 +49,7 @@ public class Goal implements Comparable<Goal> {
     public Goal(User user, boolean isActive, double startWeight, double
                 currentWeight, double targetWeight, LocalDate startDate, LocalDate endDate, int id) {
 
-        this(user, user.getCurrWeight(), targetWeight, startDate);
+        this(user, startWeight, targetWeight, startDate);
         setActive(isActive);
         setCurrentWegight(currentWeight);
         setEndDate(endDate);
@@ -155,19 +156,26 @@ public class Goal implements Comparable<Goal> {
     }
 
     public String Summary() {
+        int m = startDate.getMonthValue();
+        int d = startDate.getDayOfMonth();
+        int y = startDate.getYear();
+        String start = String.format("%d/%d/%d", d, m, y);
         return format(
-        "Current Weight(lbs): %.1f  |  Weight Goal(lbs): %.1f%n%n" +
-        "Start Weight(lbs): %n" +
-        "Current progress towards goal: %.1f%%%n" +
-        "Started: %s                |  Time elapsed: %ddays",
+        "Current Weight(lbs):\t%.1f%n" +
+        "Weight Goal(lbs):\t%.1f%n%n" +
+        "Start Weight(lbs):\t%.1f%n%n" +
+        "Current progress:\t%.1f%%%n%n" +
+        "Started:\t%s%n" +
+        "Time elapsed:\t%d  days",
                 currentWeight, targetWeight,
                 startWeight,
                 getProgress(),
-                getStartDate().toString(), Calculator.dateDiff(startDate, LocalDate.now()));
+                start,
+                Calculator.dateDiff(startDate, LocalDate.now()));
     }
 
     public String toString() {
-        return format("Goal(lbs): %.1f | Progress: %.1f | Duration(days): %d",
+        return format("Goal(lbs): %.1f | Progress: %.1f%% | Duration(days): %d",
                         targetWeight, getProgress(),
                         Calculator.dateDiff(startDate, LocalDate.now()));
     }

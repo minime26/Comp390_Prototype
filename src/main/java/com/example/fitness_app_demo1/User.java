@@ -267,13 +267,17 @@ public class User {
         int in = (int)height%12;
 
         return String.format(
-                             "Username: %s  |  Created: %s%n%n" +
-                             "Name: %s %s  |  Age: %d%n" +
-                             "Gender: %s  |  Height: %d'%d%n%n" +
+                             "Created: %s%n" +
+                             "Username: %s%n%n" +
+                            "Name: %s %s%n" +
+                             "Age: %d%n" +
+                             "Gender: %s%n" +
+                             "Height: %d'%d%n%n" +
                              "Start Weight: %.1f%n" +
                              "Current Weight: %.1f",
 
-                             getUserName(), getRegDate(),
+                                getRegDate(),
+                                getUserName(),
                              fName, lName, age,
                              gender, ft, in,
                              startWeight,

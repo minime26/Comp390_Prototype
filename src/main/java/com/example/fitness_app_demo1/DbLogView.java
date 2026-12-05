@@ -52,6 +52,8 @@ public class DbLogView {
 //-----------_Getters-----------------------------
     public SplitPane getRootNode() {return this.vert; }
 
+    public Label getMainlog() {return this.mainlog; }
+
     public ListView<DailyLog> getListView() {return this.list; }
     public StackPane getChartBox() {return this.lowBox;}
 

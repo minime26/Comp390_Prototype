@@ -6,6 +6,7 @@ Description:
 
  */
 
-public record DataPoint(int x, double y) {}
+public record DataPoint<T, T2>(T x, T2 y) {}
 
-// int x() | int y()
+// int x() | int y()    - for line chart
+// String x() | Double y()  - for bar chart (goals)

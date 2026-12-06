@@ -138,8 +138,9 @@ public final class Elements {
 
         TextField t = createRegTf(tf);
 
-        Label errLabel = new Label(" ");        //Potential error field
+        Label errLabel = new Label("");        //Potential error field
         errLabel.setStyle("-fx-text-fill: red");
+        errLabel.setWrapText(true);
 
         return new ArrayList<Control>(Arrays.asList(l, t, errLabel));   //return as list
     }

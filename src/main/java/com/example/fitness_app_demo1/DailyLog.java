@@ -207,7 +207,7 @@ public class DailyLog implements Comparable<DailyLog> {
             s.append("\nWorkout: ").append(workout).append("\n");
             s.append("Duration(hh:mm): ").append(d).append("\n");
         }
-        s.append("BMI: ").append(bmi);
+        s.append("%nBMI: ").append(bmi);
 
         return s.toString();
     }

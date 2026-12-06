@@ -11,6 +11,10 @@ Date        Name        Edits
 10/25       Mo          Added second constructor to accept a UserManager
 12/4        Mo          updated methods to update both logs and goals listview and related labels
                         added progress bar, bar chart, and line chart to respective page view
+12/6        Mo          updated controller to updated bar chart, progress bar, and line graph
+                        to sync with most recent data on each user changes
+12/6        Mo
+
 
 
  */
@@ -96,13 +100,13 @@ public class Controller {
                 20, User.Gender.MALE, 66, 150, 140);
         System.out.println("Created User");
         if (manager.addUserDb(test) instanceof User) System.out.println("Added to db Successfully.");
-*/
+
 
 
         User test = manager.authenticateDb("test_user", "Password2026!");
         user = test;
         preload();
-        switchToDashboard();
+        switchToDashboard();    */
     }
 
 
@@ -164,7 +168,7 @@ public class Controller {
 
         //on add log click...
         logView.getAddLog().setOnAction(e -> {
-            DailyLog newLog = addLog();
+            DailyLog newLog = createLog();
             if (newLog == null) return;     //Check for errors
 
             String s = manager.addLogToDb(newLog);
@@ -176,6 +180,22 @@ public class Controller {
             else {
                 Elements.createErrorAlert(s);       //Display error prompt
             }
+        });
+
+        //on add goal click....
+        goalView.getAddGoal().setOnAction(e -> {
+            Goal newGoal = createGoal();
+            if (newGoal == null) {
+                System.out.println("new goal is null");
+                return;    //if not valid goal, return
+            }
+
+            String s = manager.addGoaToDb(newGoal);
+            if (s != null) return;
+            goalView.clearAddGoal();
+            goalView.getMaingoal().setText(newGoal.Summary());
+            updateChart();
+            updateLogs();
         });
 
         //on log view click... display the chosen view
@@ -206,15 +226,16 @@ public class Controller {
         });
 
         regView.getSubmitB().setOnAction(e -> {
-            User user = validateRegistration();
-            if (user == null) {
+            User curr_user = validateRegistration();
+            if (curr_user == null) {
+
                 Platform.runLater(() -> regView.getRootNode().requestFocus()); // Retain focus on root pane
                 return; // If validation failed, return
             }
             //if validation passed
-            user = manager.addUserDb(user);          //add to db
-            if (user != null) {
-                this.user = user;
+            curr_user = manager.addUserDb(curr_user);          //add to db
+            if (curr_user != null) {
+                this.user = curr_user;
                 switchToDashboard();        //switch to dashboard
                 regView = null;
             }
@@ -236,7 +257,8 @@ public class Controller {
         dbView.getUsernameTl().setText(user.getUserName());  //Display username in top left
         //update log view
         logView = new DbLogView();              //init log view
-        logView.getMainlog().setText(user.getLatestLog().Summary());
+        DailyLog latestLog = user.getLatestLog();
+        logView.getMainlog().setText(latestLog != null ? latestLog.Summary() : "No logs yet.");
         logView.getListView().setItems(obLogs);              //Connect obLogs to list view
         //update goal view
         goalView = new DbGoalView();            //init goal view
@@ -292,6 +314,12 @@ public class Controller {
         String heightErr = manager.validateHeight(regView.getHeightInput());
         String weightErr = manager.validateWeight(regView.getWeightInput());
         String goalErr = manager.validateWeight(regView.getGoalInput());
+        String ans1err = manager.validateSecurityAnswer(regView.getAns1());
+        String ans2err = manager.validateSecurityAnswer(regView.getAns2());
+        String ans3err = manager.validateSecurityAnswer(regView.getAns3());
+
+        System.out.println("reached end of updating error.");
+
 
     // 2. Update UI error labels for every row (clears old errors when null)
         Registration.setError(regView.getUsernameRow(), usernameErr);
@@ -304,12 +332,20 @@ public class Controller {
         Registration.setError(regView.getHeightRow(), heightErr);
         Registration.setError(regView.getWeightRow(), weightErr);
         Registration.setError(regView.getGoalRow(), goalErr);
+        Registration.setError(regView.getSec_q1(), ans1err);
+        Registration.setError(regView.getSec_q2(), ans2err);
+        Registration.setError(regView.getSec_q3(), ans3err);
+
+        System.out.println("reached end of setting error.");        //for testing
 
     // 3. Stop and return null if any validation failed
         if (usernameErr!=null || passwordErr!=null || confirmPasswordErr!=null || fnameErr!=null ||
                 lnameErr!=null || ageErr!=null || genderErr!=null || heightErr!=null ||
-                weightErr!=null || goalErr!=null)
+                weightErr!=null || goalErr!=null || ans1err!=null || ans2err!=null || ans3err!=null) {
+
+            System.out.println("an error was enacted");
             return null;
+        }
 
     // 4. All inputs are guaranteed valid — safe to trim and parse
         String username = regView.getUsernameInput().trim();
@@ -321,9 +357,12 @@ public class Controller {
         int height = Calculator.parseInt(regView.getHeightInput());
         double weight = Calculator.parseDouble(regView.getWeightInput());
         double goal = Calculator.parseDouble(regView.getGoalInput());
-
+        String a1 = regView.getAns1().trim();
+        String a2 = regView.getAns2().trim();
+        String a3 = regView.getAns3().trim();
+        System.out.println("returning a user.");
         return new User(username, password, firstName, lastName, age, gender,
-                height, weight, goal);  //return user object to handler if successful
+                height, weight, goal, a1, a2, a3);  //return user object to handler if successful
     }
 
 
@@ -355,6 +394,12 @@ public class Controller {
         int lastGoal = obGoals.size() - 1;       //Show latest logs
         if (lastGoal >= 0)
             Platform.runLater(() -> goalview.scrollTo(lastGoal));       //Run after UI loads
+
+        //update user/log/goal
+        dbView.profile.setText(user.toString());
+        DailyLog latestLog = user.getLatestLog();
+        logView.getMainlog().setText(latestLog != null ? latestLog.Summary() : "No logs yet.");
+        goalView.getMaingoal().setText(user.getActiveGoal().Summary());
     }
 
     public void logOut() {
@@ -448,12 +493,14 @@ public class Controller {
         }
         goalsBarChart.getData().add(goalSeries);
 
+        //progressbar
+        progress.setProgress(Calculator.getProgressBarP(user.getActiveGoal()));
 
     }
 
 
     //return a log after validating user input
-    public DailyLog addLog() {
+    public DailyLog createLog() {
         LocalDate date = logView.getLogDatePicker().getValue();
         if (Calculator.dateDiff(user.getRegDate(), date) < 0) {
             Elements.applyErStyle(logView.getLogDatePicker());      //highlight red
@@ -510,6 +557,15 @@ public class Controller {
             }
         }
         return new DailyLog(user, date, weight, steps, cals);       //return log without activity
+    }
+
+
+    public Goal createGoal() {
+        if (goalView.getTargetWeight().getText() == null || goalView.getTargetWeight().getText().isBlank())
+            return null;
+        String in = goalView.getTargetWeight().getText();       //get input
+        double weight = Double.parseDouble(in);     //parse to double
+        return new Goal(user, user.getCurrWeight(), weight, LocalDate.now());   //return created goal
     }
 
 //***************move to dashboard class******************

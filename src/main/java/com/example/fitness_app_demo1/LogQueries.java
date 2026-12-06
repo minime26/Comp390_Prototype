@@ -5,6 +5,7 @@ Edits:
 Date        Name        Edits
 ====        ====        ========================================
 11/22       Mo          Created class
+12/6        Mo          updated create log to ref column name instead of using index
 
 
  */
@@ -231,20 +232,20 @@ public class LogQueries {
     private static DailyLog createLog(ResultSet rs, User user) throws SQLException {
         if (user== null) return null;        //null if no user was passed in
 
-        int logId = rs.getInt(1);
-        LocalDate date = LocalDate.parse(rs.getString(2));
-        double weight = rs.getDouble(3);
-        int steps = rs.getInt(4);
-        int consumed = rs.getInt(5);
-        int burned = rs.getInt(6);
+        int logId = rs.getInt("log_id");
+        LocalDate date = LocalDate.parse(rs.getString("log_date"));
+        double weight = rs.getDouble("weight");
+        int steps = rs.getInt("steps");
+        int consumed = rs.getInt("consumed");
+        int burned = rs.getInt("burned");
 
-        String activity = rs.getString(7);
+        String activity = rs.getString("activity");
         DailyLog.Activity wo = activity == null ? null : DailyLog.Activity.valueOf(activity);
 
-        int duration = rs.getInt(8);
+        int duration = rs.getInt("duration");
         Integer woDuration = duration == -1 ? null : duration;
 
-        double bmi = rs.getDouble(9);
+        double bmi = rs.getDouble("bmi");
 
         if (wo == null) {
             DailyLog log = new DailyLog(user, logId, date, weight, steps, consumed,

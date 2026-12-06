@@ -110,7 +110,7 @@ public class DbGoalView {
             String text = c.getControlNewText();        //read input
             if (text.matches("[\\d]{0,3}")) {
                 Elements.clearErStyle(targetWeight);
-                return c;
+                return c;   //return a value that is guaranteed to parseDouble
             } else {
                 Elements.applyErStyle(targetWeight);        //apply error styling if invalid input
                 return null;
@@ -140,6 +140,10 @@ public class DbGoalView {
 
         //add top splitpane and stackpane to vert
         vert.getItems().addAll(goalSplitPane, progressBox);
+    }
+
+    public void clearAddGoal() {
+        this.targetWeight.clear();
     }
 
 

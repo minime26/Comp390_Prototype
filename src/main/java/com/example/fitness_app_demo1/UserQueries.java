@@ -15,11 +15,12 @@ import java.time.LocalDate;
 
 public class UserQueries {
     //Insert a user into db
-    private static String INSERT_USER = """
-            INSERT INTO users (user_id, reg_date, gender, pass, first_name,
-                last_name, age, height, start_weight, current_weight)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """;
+    private static final String INSERT_USER = """
+        INSERT INTO users (user_id, reg_date, gender, pass, first_name,
+            last_name, age, height, start_weight, current_weight,
+            sec_ans1, sec_ans2, sec_ans3)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """;
 
     //check if user exists
     private static String IS_USER = "SELECT user_id FROM users WHERE user_id = ? COLLATE NOCASE";
@@ -34,14 +35,30 @@ public class UserQueries {
                 Where user_id = ? COLLATE NOCASE
            """;
 
+    private  static String  UPDATE_USER_WEIGHT = """
+                UPDATE users
+                SET current_weight = ?
+                Where user_id = ? COLLATE NOCASE
+           """;
+
+    public static void updateCurrentWeight(Connection c, User user, double current_weight) throws SQLException {
+        String username = user.getUserName().trim();
+
+        try (PreparedStatement ps = c.prepareStatement(UPDATE_USER_WEIGHT)) {
+            ps.setDouble(1, current_weight);
+            ps.setString(2, username);
+            ps.executeUpdate();
+        }
+    }
+
 
     public static void insertUser(Connection c, String username, LocalDate regDate, String gender,
                                  String pass, String fname, String lname, int age, int height,
-                                 double startWeight) throws SQLException {
+                                 double startWeight, String ans1, String ans2, String ans3) throws SQLException {
 
         try (PreparedStatement ps = c.prepareStatement(INSERT_USER)) {   //ps = template with ?
             //fill in ? with passed in values
-            ps.setString(1, username);
+            ps.setString(1, username.trim());
             ps.setString(2, regDate.toString());
             ps.setString(3, gender);
             ps.setString(4, pass);
@@ -51,6 +68,9 @@ public class UserQueries {
             ps.setInt(8, height);
             ps.setDouble(9, startWeight);
             ps.setDouble(10, startWeight);
+            ps.setString(11, normalize(ans1));
+            ps.setString(12, normalize(ans2));
+            ps.setString(13, normalize(ans3));
             ps.executeUpdate();       //execute sql command
 
         }
@@ -67,9 +87,14 @@ public class UserQueries {
                 user.getLName(),
                 user.getAge(),
                 user.getHeight(),
-                user.getStartWeight()
+                user.getStartWeight(),
+                user.getSA1(),
+                user.getSA2(),
+                user.getSA3()
         );
     }
+
+
 //---------------------
     //check if current user
     public static boolean isCurrentUser(Connection c, String username) throws SQLException {
@@ -91,20 +116,23 @@ public class UserQueries {
                 if (!rs.next())
                     return null;        //return null if user not found
                 //else get user data
-                String uname = rs.getString(1);
-                LocalDate regDate = LocalDate.parse(rs.getString(2));
-                User.Gender gender = User.Gender.valueOf(rs.getString(3));
-                String pass = rs.getString(4);
-                String fname = rs.getString(5);
-                String lname = rs.getString(6);
-                int age = rs.getInt(7);
-                int height = rs.getInt(8);
-                double startWeight = rs.getDouble(9);
-                double currentWeight = rs.getDouble(10);
+                String uname = rs.getString("user_id");
+                LocalDate regDate = LocalDate.parse(rs.getString("reg_date"));
+                User.Gender gender = User.Gender.valueOf(rs.getString("gender"));
+                String pass = rs.getString("pass");
+                String fname = rs.getString("first_name");
+                String lname = rs.getString("last_name");
+                int age = rs.getInt("age");
+                int height = rs.getInt("height");
+                double startWeight = rs.getDouble("start_weight");
+                double currentWeight = rs.getDouble("current_weight");
+                String a1 = rs.getString("sec_ans1");
+                String a2 = rs.getString("sec_ans2");
+                String a3 = rs.getString("sec_ans3");
 
-                //create and return user
                 return new User(uname, pass, regDate, fname, lname,
-                                age, gender, height, startWeight, currentWeight, 0);
+                        age, gender, height, startWeight, currentWeight, 0,
+                        a1, a2, a3);
             }
         }
     }
@@ -147,6 +175,13 @@ public class UserQueries {
             }
         }
     }
+
+    //normalize string
+    public static String normalize(String s) {
+        return s.trim().toLowerCase();
+    }
+
+
 
 
 }

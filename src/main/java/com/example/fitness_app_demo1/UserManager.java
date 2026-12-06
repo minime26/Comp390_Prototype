@@ -7,6 +7,7 @@ Date        Name        Edits
 10/25       Mo          Created class
 10/26       Mo          Added accessors and mutators
 11/16       Mo          Added validation-specific methods to assist with user-registration
+12/6        Mo          Added functionality to save goal/log to db and sync with UI
 
  */
 
@@ -198,6 +199,12 @@ public class UserManager {
     public String validateWeight(String weight) {
         return Validate.validateWeight(weight);
     }
+    public String validateSecurityAnswer(String ans) {
+        if (ans == null || ans.isBlank())
+            return "A valid answer must be provided.";
+        return null;
+
+    }
 
 
 
@@ -236,6 +243,9 @@ public class UserManager {
         return user;    //return user
     }
 
+
+
+
 //===Login================
 
     // Authenticate username | password - return null on fail
@@ -261,18 +271,42 @@ public class UserManager {
     //add log
     public String addLogToDb(DailyLog log) {
         if (log == null) return "Invalid log.";
+        User user = log.getUser();
+        Goal goal = user.getActiveGoal();
+        boolean updateuser, updategoal;
 
         try (Connection c = db.getConnection()) {
             String s = addLogDb(c, log);
             if (s != null) return s;        //return s if not successful
-            log.getUser().addLog(log);
+
+            user.addLog(log);      //add log to user
+
+            updateuser = UserQueries.updateUser(c, user);        //update user's current weight in db
+            updategoal = GoalQueries.updateGoal(c, goal);
+
+            if (!updategoal || !updateuser)
+                return "Unexpected error has occured. Please try again.";   //return err on failure
+
         } catch (Exception e) {
             System.err.println("Exception: " + e.getMessage());
-            return "Unexpected error has occured. Please try again.";
+            return "Unexpected error has occured. Please try again.";   //return err on failure
         }
-        return null;
+        return null;        //return null on success
     }
-
+    //add goal to user and db
+    public String addGoaToDb(Goal goal) {
+        if (goal == null) return "Invalid goal.";
+        User user = goal.getUser();
+        user.setNewGoal(goal);
+        try (Connection c = db.getConnection()) {       //insert into db
+            GoalQueries.insertGoal(c, goal);
+        }
+        catch (SQLException e) {
+            System.err.println("Exception: " + e.getMessage());
+            return "Unexpected error has occurred. Please try again.";  //return err on failure
+        }
+        return null;    //return null on success
+    }
 
 
 
@@ -319,7 +353,7 @@ public class UserManager {
             return null;            //return null on success
         } catch (SQLException e) {
             System.err.println("Exception: " + e.getMessage());
-            return "Unexpected error has occured. Please try again.";
+            return "Unexpected error has occurred. Please try again.";
         }
     }
 

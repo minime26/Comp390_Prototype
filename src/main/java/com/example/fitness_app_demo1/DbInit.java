@@ -34,7 +34,10 @@ public class DbInit {
                     age             INTEGER NOT NULL,
                     height          INTEGER NOT NULL,            --inches
                     start_weight    REAL NOT NULL, 
-                    current_weight  REAL NOT NULL       
+                    current_weight  REAL NOT NULL,   
+                    sec_ans1        Text NOT NULL,
+                    sec_ans2        Text NOT NULL,
+                    sec_ans3        Text NOT NULL
                 )
             """);
 

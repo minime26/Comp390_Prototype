@@ -10,7 +10,7 @@ Date        Name        Edits
 11/11       Mo          Began to implement validation to textfields on user input
 11/15       Mo          Added ref to ID and retrieve specific form-rows easily
                         Added char validation as user enters for specific fields
-
+12/6        Mo          Adjusted textformatter to ignore unchanged inputs and display proper message
 
 
  */
@@ -49,6 +49,10 @@ public class Registration {
     private FormRow heightRow;
     private FormRow weightRow;
     private FormRow goalRow;
+    //security questions
+    private FormRow sec_q1;
+    private FormRow sec_q2;
+    private FormRow sec_q3;
 
     //top row with title of page
     HBox tbar;
@@ -66,15 +70,19 @@ public class Registration {
         grid.setStyle("-fx-border-color: #252525;" + "-fx-border-radius: 10;" +
                 "-fx-background-color: #f1eeee;" + "-fx-background-radius: 10;");
 
-        StackPane center = new StackPane(wrapper);     //wrap grid in a stackpane to center
-        center.minWidthProperty().bind(root.widthProperty());   //bind grids width/height to root
-        center.minHeightProperty().bind(root.heightProperty());
-        root.setContent(center);        //add the wrapper to root
-        grid.setPadding(new Insets(20, 5, 5, 20));
+        grid.setPadding(new Insets(20, 15, 15, 20));
 
-        loadForm();     //load form to UI
+        loadForm();
+        wrapper.setAlignment(Pos.TOP_CENTER);
         wrapper.getChildren().addAll(tbar, grid);
-    }
+
+        center.getChildren().add(wrapper);
+        StackPane.setAlignment(wrapper, Pos.CENTER);
+
+        root.setFitToWidth(true);
+        root.setContent(center);
+
+      }
 
     //Getters-------------------------
 
@@ -176,18 +184,38 @@ public class Registration {
         return tf.getText();
     }
 
+    public FormRow getSec_q1() {return sec_q1;}
+    public String getAns1() {
+        TextField tf = (TextField) sec_q1.field();
+        return tf.getText();
+    }
+    public FormRow getSec_q2() {return sec_q2;}
+    public String getAns2() {
+        TextField tf = (TextField) sec_q2.field();
+        return tf.getText();
+    }
+    public FormRow getSec_q3() {return sec_q3;}
+    public String getAns3() {
+        TextField tf = (TextField) sec_q3.field();
+        return tf.getText();
+    }
+
     //-------Mutators-----------------------------
+
     public static void setError(FormRow row, String errMsg) {   //set error message for a specific row
         if (row == null)
             throw new IllegalArgumentException("Invalid field or message");
         row.erLabel().setText(errMsg == null ? "" : errMsg);
+
     }
+
 
     public static void clearError(FormRow row) {      //clear error
         if (row == null)
             throw new IllegalArgumentException("Invalid field");
         row.erLabel().setText("");     //clear error
     }
+
 
 
 //------------------------------------
@@ -249,6 +277,16 @@ public class Registration {
         //------------------enter goal on reg
         goalRow = createField(++row, "Weight Goal (lbs):", "Enter your target weight");   //9
         textFormat(formRows.get(row), Validate.dblNum4_REGEX, Validate.weightMsg);
+
+        //password recovery fields
+        Label passRecovery = new Label("Security questions for password recovery");
+        passRecovery.setStyle("-fx-font-weight: bold");
+        GridPane.setColumnSpan(passRecovery, 2);
+        grid.add(passRecovery, 0, ++row);
+
+        sec_q1 = createField(++row,User.q1, "Answer");
+        sec_q2 = createField(++row,User.q2, "Answer");
+        sec_q3 = createField(++row,User.q3, "Answer");
 
         buildBottomBar(row + 1);                                                              //10
 
@@ -321,12 +359,15 @@ public class Registration {
             age.setTextFormatter(new TextFormatter<>(c ->
 
     {        //validate input one-by-one
+        if (!c.isContentChange()) {
+            return c; // Ignore selection changes
+        }
         String text = c.getControlNewText();        //get input
         if (text.matches(regex)) {       //check if it meets the username bounds
             curRow.erLabel().setText("");          //reset error label and allow
             return c;
         } else {                                    //Otherwise, reject and display error
-            curRow.erLabel().setText(Validate.uNameMsg);
+            curRow.erLabel().setText(erMsg);
             return null;
         }
     }));

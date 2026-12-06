@@ -28,6 +28,13 @@ public class User {
     private final String userName;
     private final LocalDate regDate;
 
+    //password recovery
+    public static String q1 = "What is your favorite color?";
+    public static String q2 = "What town were your born in?";
+    public static String q3 = "What was the name of the street you grew up on?";
+
+    private String a1, a2, a3;
+
     //Enum for Gender
     public enum Gender{
         MALE("Male"), FEMALE("Female"),
@@ -57,9 +64,12 @@ public class User {
 
     //----------Primary Constructor - takes regDate
     public User(String userName, LocalDate regDate, String fName, String lName, int age,
-                Gender gender, int height, double startWeight, double targetWeight)
+                Gender gender, int height, double startWeight, double targetWeight,
+                String ans1, String ans2, String ans3)
     {
         this.userName = userName; this.regDate = regDate;       //Assign immutable
+
+        setA1(ans1); setA2(ans2); setA3(ans3);       //set security questions
 
         setFName(fName); setLName(lName);
         setAge(age); setGender(gender); setHeight(height);
@@ -75,27 +85,37 @@ public class User {
     }
     //----------Secondary Constructor - sets regDate to the current day
     public User(String userName, String fName, String lName, int age,
-                Gender gender, int height, double startWeight, double targetWeight)
+                Gender gender, int height, double startWeight, double targetWeight,
+                String ans1, String ans2, String ans3)
     {
-        this(userName, LocalDate.now() , fName, lName, age, gender,height ,startWeight , targetWeight);
+        this(userName, LocalDate.now() , fName, lName, age, gender,height ,startWeight , targetWeight
+                , ans1, ans2, ans3);
     }
 
     //----------THird Constructor - accepts password
     public User(String userName, String password, String fName, String lName, int age,
-                Gender gender, int height, double startWeight, double targetWeight)
+                Gender gender, int height, double startWeight, double targetWeight,
+                String ans1, String ans2, String ans3)
     {
-        this(userName, LocalDate.now() , fName, lName, age, gender,height ,startWeight , targetWeight);
+        this(userName, LocalDate.now() , fName, lName, age, gender,height ,startWeight , targetWeight
+                , ans1, ans2, ans3);
         setPassword(password);
     }
 
     //----------load user from db
     public User(String userName, String password, LocalDate regDate, String fName, String lName, int age,
-                Gender gender, int height, double startWeight, double currentWeight, double targetWeight)
+                Gender gender, int height, double startWeight, double currentWeight, double targetWeight,
+                String ans1, String ans2, String ans3)
     {
-        this(userName, regDate , fName, lName, age, gender,height ,startWeight , targetWeight);
+        this(userName, regDate , fName, lName, age, gender,height ,startWeight , targetWeight, ans1, ans2, ans3);
         setPassword(password);
         setCurrWeight(currentWeight);
     }
+
+    //security answers
+    public String getSA1() {return this.a1;}
+    public String getSA2() {return this.a2;}
+    public String getSA3() {return this.a3;}
 //---------------------------Setters-----------------------------------------------------------------------------------------------------------------------------------------------------------
 
     public void setPassword(String p) {
@@ -156,6 +176,18 @@ public class User {
         goals.add(goal);        //add to list
         Collections.sort(goals);    //keep goals sorted by date
     }
+
+    public void setNewGoal(Goal goal) {
+        Goal active = getActiveGoal();
+        if (active != null)
+            active.setComplete();      //complete last goal
+        goals.add(goal);        //add to list
+        Collections.sort(goals);    //keep goals sorted by date
+    }
+
+    public void setA1(String a) { this.a1 = a.trim().toLowerCase();}
+    public void setA2(String a) { this.a2 = a.trim().toLowerCase();}
+    public void setA3(String a) { this.a3 = a.trim().toLowerCase();}
 
 //---------------------------Getters-----------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -223,8 +255,11 @@ public class User {
         removeLog(log.getDate());
         this.logs.add(log);                             //Append the log list
         Collections.sort(this.logs);                    //sort by date
-        setCurrWeight(logs.getLast().getWeight());      //Update current_weight the most recent log
-        getActiveGoal().addLog(log);
+        if (!this.logs.isEmpty())
+            setCurrWeight(logs.getLast().getWeight());      //Update current_weight the most recent log
+        Goal activegoal = getActiveGoal();
+        if (activegoal != null)
+            getActiveGoal().addLog(log);
     }
 
     public void removeAllLogs() { this.logs.clear(); }      //Clear logs

@@ -37,6 +37,7 @@ public class Goal implements Comparable<Goal> {
         this.isActive = true;
         this.user = user;
         this.startWeight = startWeight;
+        setCurrentWegight(startWeight);
         this.targetWeight = targetWeight;
         this.startDate = startDate;
     }
@@ -175,8 +176,8 @@ public class Goal implements Comparable<Goal> {
     }
 
     public String toString() {
-        return format("Goal(lbs): %.1f | Progress: %.1f%% | Duration(days): %d",
-                        targetWeight, getProgress(),
+        return format("Start Date: %s | Goal(lbs): %.1f | Progress: %.1f%% | Duration(days): %d",
+                        startDate ,targetWeight, getProgress(),
                         Calculator.dateDiff(startDate, LocalDate.now()));
     }
 

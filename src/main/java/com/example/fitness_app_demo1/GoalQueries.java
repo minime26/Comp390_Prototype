@@ -6,6 +6,7 @@ Date        Name        Edits
 ====        ====        ========================================
 11/22       Mo          Created class
 12/4        Mo          updated constructor to connect with db properly
+12/6        Mo          updated create goal to ref column name instead of using index
 
 
  */
@@ -30,7 +31,7 @@ public class GoalQueries {
 
     private static final String DEACTIVATE_GOALS = """
             UPDATE goals
-            SET is_active = 0
+            SET is_active = 0, end_date = ?
             WHERE user_id = ? COLLATE NOCASE AND is_active = 1
         """;
 
@@ -59,7 +60,9 @@ public class GoalQueries {
 
         if (goal.isActive()) {      //if new goal and is active, deactivate all other goals
             try (PreparedStatement deactivate = c.prepareStatement(DEACTIVATE_GOALS)) {
-                deactivate.setString(1, userName);
+                deactivate.setString(1, LocalDate.now().toString());
+                deactivate.setString(2, userName);
+
                 deactivate.executeUpdate();
             }
         }
@@ -131,15 +134,15 @@ public class GoalQueries {
     private static Goal createGoal(ResultSet rs, User user) throws SQLException {
         if (user == null) return null;        //null if no user was passed in
 
-        int active = rs.getInt(1);
+        int active = rs.getInt("is_active");
         boolean isActive = active == 1;
 
-        double startWeight = rs.getDouble(2);
-        double current = rs.getDouble(3);
-        double target = rs.getDouble(4);
-        LocalDate start = LocalDate.parse(rs.getString(5));
-        LocalDate end = isActive ? null : LocalDate.parse(rs.getString(6));
-        int id = rs.getInt(7);
+        double startWeight = rs.getDouble("start_weight");
+        double current = rs.getDouble("current_weight");
+        double target = rs.getDouble("target_weight");
+        LocalDate start = LocalDate.parse(rs.getString("start_date"));
+        LocalDate end = isActive ? null : LocalDate.parse(rs.getString("end_date"));
+        int id = rs.getInt("goal_id");
 
         return new Goal(user, isActive, startWeight, current, target, start, end, id);
     }

@@ -7,6 +7,7 @@ Date        Name        Edits
 11/8       Mo          Created class
                        Defined regex strings as attributes for varies User/DailyLog data
                        Added registration specific validation methods
+12/6        Mo          Fixed an inverted logic on age/height validation
 
 
  */
@@ -111,7 +112,7 @@ public final class Validate {
             return ageMsg;
         }
         int age = Integer.parseInt(input.trim());
-        if (isValidAge(age)) {
+        if (!isValidAge(age)) {
             return ageMsg;
         }
         return null;
@@ -122,7 +123,7 @@ public final class Validate {
             return heightMsg;
         }
         int height = Integer.parseInt(input.trim());
-        if (isValidHeight(height)) {
+        if (!isValidHeight(height)) {
             return heightMsg;
         }
         return null;
@@ -133,7 +134,7 @@ public final class Validate {
             return weightMsg;
         }
         double weight = Double.parseDouble(input.trim());
-        if (isValidWeight(weight)) {
+        if (!isValidWeight(weight)) {
             return weightMsg;
         }
         return null;

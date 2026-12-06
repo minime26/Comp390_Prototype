@@ -9,6 +9,8 @@ Date        Name        Edits
 10/25       Mo          Cosmetic adjustments to UI
 10/30       Mo          Add line graph to the bottom of the dashboard
 10/31       Mo          Add fields to create a new log
+12/5        Mo          Only contains account info and bar chart,
+                        separated logView and goalView
 
 
  */

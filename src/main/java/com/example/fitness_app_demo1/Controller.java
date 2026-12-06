@@ -343,11 +343,12 @@ public class Controller {
                 lnameErr!=null || ageErr!=null || genderErr!=null || heightErr!=null ||
                 weightErr!=null || goalErr!=null || ans1err!=null || ans2err!=null || ans3err!=null) {
 
-            System.out.println("an error was enacted");
+            System.out.println("an error was enacted");         //for testing
             return null;
         }
 
     // 4. All inputs are guaranteed valid — safe to trim and parse
+
         String username = regView.getUsernameInput().trim();
         String password = regView.getPasswordInput();
         String firstName = regView.getFirstNameInput().trim();

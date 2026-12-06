@@ -2,6 +2,7 @@ module com.example.fitness_app_demo1 {
     requires javafx.controls;
     requires javafx.fxml;
 
+
     requires java.desktop;
     requires java.sql;
 

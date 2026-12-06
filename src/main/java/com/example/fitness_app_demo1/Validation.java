@@ -1,5 +1,7 @@
-//validation for registration
+package com.example.fitness_app_demo1;
 import java.util.*;
+//validation for registration
+
 
 public class Validation{
 

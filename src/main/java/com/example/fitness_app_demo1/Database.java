@@ -40,7 +40,9 @@ public class Database {
 
     private static final String productionUrl = "jdbc:sqlite:fitness.db";
 
-    private static final String test_url = "jdbc:sqlite::memory:";      //in-memory url for testing
+    private static final String test_url1 = "jdbc:sqlite::memory:";      //in-memory url for testing
+    private static final String test_url = "jdbc:sqlite:file:fitness_test_db?mode=memory&cache=shared";
+
 
     public Database(String jbdcUrl) { this.db_url = jbdcUrl; }        //accepts a url
 
@@ -57,6 +59,12 @@ public class Database {
     //Return a connection to the db
     public Connection getConnection() throws SQLException {
         Connection c = DriverManager.getConnection(db_url);     //open connection using db_url
+        c.createStatement().execute("PRAGMA foreign_keys = ON");        //enforce foreign keys
+        return c;
+    }
+
+    public static Connection getTestConnection() throws SQLException {
+        Connection c = DriverManager.getConnection(test_url);     //open connection using db_url
         c.createStatement().execute("PRAGMA foreign_keys = ON");        //enforce foreign keys
         return c;
     }

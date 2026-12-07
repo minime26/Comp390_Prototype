@@ -212,7 +212,7 @@ public class UserManager {
 
     //==Registraion===
 
-    //check if username is available
+    //check if username is available - returns null
     public String validateUsernameDb(String username) {
         String error = Validate.validateUsername(username);
         if(error != null)                                        //return error msg if not valid

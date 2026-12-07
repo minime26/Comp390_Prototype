@@ -95,14 +95,141 @@ public class Controller {
                 user = preload(username);           //===Preload user for **testing**
                 //Login to user dashboard
                 switchToDashboard();          //Switch to DB view and load user info
-
         });
 
         view.getRootNode().setOnMouseClicked( e -> {
             view.getRootNode().requestFocus();
         });
+    }
+
+    
+//-----------Registration view listeners---------------------------
+//-----Registration Nodes-----------------------------------------------------------
+/*      Label Username: TextField username
+        Label Password:  TextField password
+        Label Confirm Password: TextField cpassword
+        Label First Name: TextField fName
+        Label Last Name: TextField lName
+        Label Age: TextField age
+        Label Gender: Textfield gender
+        Label Height (inches): TextField height
+        Label Weight (lbs): TextField weight
+                             Button "clear"   Button "submit"
+*/
+    public void regListeners(){
+        //on Clear click -> clear all textFields
+        regView.clear.setOnAction(e ->{
+            regView.clearFields();
+        });
+
+        //on Submit click validate textFields(send to UserManager) and view DB
+        regView.submit.setOnAction(e ->{
+            
+            String username = regView.username.getText();
+            if(username.isBlank()){
+                regView.uNameErrLabel.setText("username is required");
+            }
+            try{
+                Validation.checkUsername(username);
+                regView.uNameErrLabel.setText("");
+
+            } catch(IllegalArgumentException s){
+                regView.uNameErrLabel.setText(s.getMessage());
+
+            }
 
 
+            String password = regView.password.getText();
+            if(password.isBlank()){
+                regView.pswdErrLabel.setText("password is required");
+            }
+            try{
+                Validation.checkPassword(password);
+                regView.pswdErrLabel.setText("");
+            }catch(IllegalArgumentException s){
+                regView.pswdErrLabel.setText(s.getMessage());
+            }
+
+            String cpassword = regView.cpassword.getText();
+            if(cpassword.isBlank()){
+                regView.cpswdErrLabel.setText("confirmed password is required");
+            }
+            try{
+                Validation.checkPassword(cpassword);
+                regView.cpswdErrLabel.setText("");
+            }catch(IllegalArgumentException s){
+                regView.cpswdErrLabel.setText(s.getMessage());
+            }
+
+            String fName = regView.fName.getText();
+            if(fName.isBlank()){
+                regView.fNameErrLabel.setText("first name is required");
+            }
+            try{
+                Validation.checkName(fName);
+                regView.fNameErrLabel.setText("");
+            }catch(IllegalArgumentException s){
+                regView.fNameErrLabel.setText(s.getMessage());
+            }
+
+            String lName = regView.lName.getText();
+            if(lName.isBlank()){
+                regView.lNameErrLabel.setText("last name is required");
+            } 
+            try{
+                Validation.checkName(lName);
+                regView.lNameErrLabel.setText("");
+            }catch(IllegalArgumentException s){
+                regView.lNameErrLabel.setText(s.getMessage());
+            }
+
+            String age = regView.age.getText();
+            if(age.isBlank()){
+                regView.ageErrLabel.setText("age is required");
+            }
+            try{
+                Validation.checkAge(age);
+                regView.ageErrLabel.setText("");
+            }catch(IllegalArgumentException s){
+                regView.ageErrLabel.setText(s.getMessage());
+            }
+
+            String gender = regView.gender.getText();
+            if(gender.isBlank()){
+                regView.genderErrLabel.setText("gender is required");
+            }try{
+                Validation.checkGender(gender);
+                regView.genderErrLabel.setText("");
+            }catch(IllegalArgumentException s){
+                regView.genderErrLabel.setText(s.getMessage());
+            }
+
+            String height = regView.height.getText();
+            if(height.isBlank()){
+                regView.heightErrLabel.setText("height is required");
+            }
+            try{
+                Validation.checkHeight(height);
+                regView.heightErrLabel.setText("");
+            }catch(IllegalArgumentException s){
+                regView.heightErrLabel.setText(s.getMessage());
+            }
+
+            String weight = regView.weight.getText();
+            if(weight.isBlank()){
+                regView.weightErrLabel.setText("weight is required");
+            }try{
+                Validation.checkWeight(weight);
+                regView.weightErrLabel.setText("");
+            }catch(IllegalArgumentException s){
+                regView.weightErrLabel.setText(s.getMessage());
+            }
+
+            if(isEmpty_Reg()){
+                //send info to user manager
+            }
+
+        });
     }
 
 
@@ -365,6 +492,20 @@ public class Controller {
             p2.addLog(log1); p2.addLog(log2); p2.addLog(log3);      //Add logs
             return p2;
         }
+    }
+
+    public boolean isEmpty_Reg(){
+        if(regView.uNameErrLabel.getText().equals("") && 
+        regView.pswdErrLabel.getText().equals("") && 
+        regView.cpswdErrLabel.getText().equals("") && 
+        regView.fNameErrLabel.getText().equals("") && 
+        regView.lNameErrLabel.getText().equals("") && 
+        regView.ageErrLabel.getText().equals("") && 
+        regView.genderErrLabel.getText().equals("") && 
+        regView.heightErrLabel.getText().equals("") && 
+        regView.weightErrLabel.getText().equals("")){
+            return true;
+        }return false;
     }
 
 

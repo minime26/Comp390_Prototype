@@ -60,7 +60,7 @@ public class User {
 
     public void setPassword(String p) {
         //Restrict password to letters, #s and certain special chars
-        if (p == null || !p.matches("[a-zA-Z0-9.!@#$*]{8,20}"))
+         if (p == null || !p.matches("[a-zA-Z0-9.!@#$*]{8,20}"))
             throw new IllegalArgumentException("Invalid password format.");
         this.pass = p;
 
@@ -78,12 +78,14 @@ public class User {
     }
 
     public void setFName(String fName) {        //Last name
+        
         if(fName == null || !fName.matches("[a-zA-Z\\-]+"))
             throw new IllegalArgumentException("Invalid first name entry.");
         this.fName = fName;
     }
 
     public void setAge(int age) {
+        
         if (age < 12)
             throw new IllegalArgumentException("Must be at least 12 years old.");
         this.age = age;
@@ -105,10 +107,12 @@ public class User {
     public void setTargetWeight(double lbs) {
         if(lbs <= 0)                            //Check for 0 or negative entries
             throw new IllegalArgumentException("Weight must be positive.");
+            
         this.targetWeight = lbs;
     }
 
     public void setCurrWeight(double lbs) {
+        
         if(lbs <= 0)                            //Check for 0 or negative entries
             throw new IllegalArgumentException("Weight must be positive.");
         this.currWeight = lbs;

@@ -266,6 +266,34 @@ public class UserManager {
         }
     }
 
+    //-----Password Recovery--------
+
+    public boolean validateRecoveryAnswers(String username, String a1, String a2, String a3) {
+        try (Connection c = db.getConnection()) {
+            if (UserQueries.validateRecoveryAns(c, username, a1,a2,a3)) return true;
+        }
+        catch (SQLException e) {
+            System.err.println("Exception: " + e.getMessage());
+            return false;        //return false if failed
+        }
+        return false;       //return false if verification failed
+    }
+
+    public boolean updatePassword(String username, String password) {
+        if (username == null || username.isBlank() ||
+                password == null || password.isBlank())
+            return false;
+
+        try (Connection c = db.getConnection()) {
+            return UserQueries.updatePassword(c, username, password);
+        }
+        catch (SQLException e) {
+            System.err.println("Exception: " + e.getMessage());
+            return false;        //return false if failed
+        }
+    }
+
+
 //====Dashboard=======
 
     //add log

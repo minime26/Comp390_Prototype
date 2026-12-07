@@ -243,6 +243,10 @@ public class User {
         return logs.getLast();
     }
 
+    public String getA1() {return this.a1; }
+    public String getA2() {return this.a2; }
+    public String getA3() {return this.a3; }
+
 
 //-------------------------Helper methods-------------------------------------------------------------------------------------------------------------------------------------------------------
 

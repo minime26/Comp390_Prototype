@@ -197,17 +197,17 @@ public class DailyLog implements Comparable<DailyLog> {
         s.append("\n").append("Steps: ").append(steps);
         s.append("\nWeight(lbs): ").append(wgt).append("\n");
         s.append("Calories Consumed: ").append(calsConsumed).append("\n");
-        s.append("Calories Burned: ").append(calsBurned);
+        s.append("Calories Burned: ").append(calsBurned).append("\n");
         //Optional fields
         if (workout != null) {
             int hrs = workoutDuration/60;
             int mins = workoutDuration%60;
             String d = String.format("%02d:%02d",hrs, mins);        //hh:mm
 
-            s.append("\nWorkout: ").append(workout).append("\n");
+            s.append("Workout: ").append(workout).append("\n");
             s.append("Duration(hh:mm): ").append(d).append("\n");
         }
-        s.append("%nBMI: ").append(bmi);
+        s.append("BMI: ").append(bmi);
 
         return s.toString();
     }

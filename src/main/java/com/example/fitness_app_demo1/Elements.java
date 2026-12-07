@@ -62,6 +62,16 @@ public final class Elements {
     }
 
     //Create error alert
+    public static void createInfoAlert(String title, String msg) {
+        if (msg == null || msg.isEmpty())
+            return;
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);     //create new err alert
+        alert.setTitle(title);
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+
+    //Create error alert
     public static void createErrorAlert(String err) {
         if (err == null || err.isEmpty())
             return;

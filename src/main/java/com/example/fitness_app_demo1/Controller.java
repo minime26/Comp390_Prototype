@@ -13,7 +13,9 @@ Date        Name        Edits
                         added progress bar, bar chart, and line chart to respective page view
 12/6        Mo          updated controller to updated bar chart, progress bar, and line graph
                         to sync with most recent data on each user changes
-12/6        Mo
+12/6        Mo          added password recovery feature using recovery Q/As
+            Mo          added listener to goal listview to update summary and progress bar
+                        based on selected goal
 
 
 
@@ -151,10 +153,91 @@ public class Controller {
         view.getRootNode().setOnMouseClicked( e -> {
             view.getRootNode().requestFocus();
         });
+
+        //to password recovery screen
+        view.getForgotB().setOnAction(e -> {    //on forgot click....
+            view.buildForgotPasswordView();                //render pass-recovery screen
+            passRecoveryListeners(view);                    //init recovery listeners
+        });
+
+
     }
+    //password recovery listeners
+    public void passRecoveryListeners(LoginView view) {
+        view.getRootNode().setOnMouseClicked( e -> {
+            view.getRootNode().requestFocus();
+        });
+
+
+        view.getReBackB().setOnAction(e -> {   //on back click...
+            switchToLogin();
+        });
+
+        //on submit click...
+        view.getReSubmitB().setOnAction(e -> {
+            boolean passed = verifyRecoveryAnswers();
+            if (!passed) {      //if not passed, show error and return
+                view.clearSecQfields();
+                Elements.createErrorAlert("Invalid answers\nPlease try again.");
+                return;
+            }
+            String username = view.getReUnameTf().getText();
+            view.buildNewPassEntryView();       //if passed, show new pass entry screen
+            newPassEntryListeners(view, username);
+        });
+
+    }
+
+
+
+    public void newPassEntryListeners(LoginView view, String username) {
+        view.getRootNode().setOnMouseClicked( e -> {
+            view.getRootNode().requestFocus();
+        });
+
+        view.getReBackB().setOnAction(e -> {   //on back click...
+            switchToLogin();
+        });
+
+        view.getReSubmitB().setOnAction(e -> {
+            String p1 = view.getRePassTf() != null ? view.getRePassTf().getText() : "";
+            String p2 = view.getRePassTf2() != null ? view.getRePassTf2().getText() : "";
+
+            if (p1.isBlank() || p2.isBlank() || !p1.equals(p2)) {   //if black or does not match
+                Elements.createErrorAlert("Password fields cannot be blank and must match.");
+                view.clearRePassFields();
+                return;
+            }
+            String valid = manager.validatePassword(p1);
+            if (valid != null) {
+                Elements.createErrorAlert(valid);   //alert if not a valid password
+                view.clearRePassFields();
+                return;
+            }
+            if (!manager.updatePassword(username, p1)) {
+                Elements.createErrorAlert("Unable to update password.\n" +
+                        "Please try again later.");
+                view.clearRePassFields();
+                return;
+            }
+            Elements.createInfoAlert("Password Recovery","Password changed Successfully!");
+            view.clearRePassFields();
+            switchToLogin();
+
+    });
+
+
+
+    }
+
+
 
 //------Dashboard Listeners---------------------------------------------------------------------
     public void dbListeners() {
+        dbView.getRootNode().setOnMouseClicked( e -> {
+            dbView.getRootNode().requestFocus();
+        });
+
         //Configure logout button
         dbView.getLogoutTb().setOnAction(e -> {
             if (Elements.createConfAlert("Confirm Logout:",
@@ -196,6 +279,15 @@ public class Controller {
             goalView.getMaingoal().setText(newGoal.Summary());
             updateChart();
             updateLogs();
+        });
+
+        //update progress bar and goal summary based on selected goal
+        goalView.getListView().getSelectionModel().
+                selectedItemProperty().
+                addListener((obs, oldGoal, selectedGoal) -> {
+                    if (selectedGoal == null) {
+                        updateGoalUI(selectedGoal);
+                    }
         });
 
         //on log view click... display the chosen view
@@ -498,8 +590,30 @@ public class Controller {
         progress.setProgress(Calculator.getProgressBarP(user.getActiveGoal()));
 
     }
+    //update goal UIs based on selected goal
+    public void updateGoalUI(Goal goal) {
+        if (goal == null) return;
+        goalView.getMaingoal().setText(goal.Summary());
+        progress.setProgress(Calculator.getProgressBarP(goal));
+        getProgressBarTitle(goal, goalView);
+    }
+//===========login/recovery=============================
+    public boolean verifyRecoveryAnswers() {
+        String username = loginView.getReUnameTf()!= null? loginView.getReUnameTf().getText() : "";
+        String a1 = loginView.getQ1tf() != null? loginView.getQ1tf().getText() : "";
+        String a2 = loginView.getQ2tf() != null? loginView.getQ2tf().getText() : "";
+        String a3 = loginView.getQ3tf() != null? loginView.getQ3tf().getText() : "";
+
+        //check if all 3 answers provided
+        if (a1.isBlank() || a2.isBlank() || a3.isBlank() || username.isBlank())
+            return false;
+
+        return manager.validateRecoveryAnswers(username, a1, a2, a3);
+
+    }
 
 
+//===================================================================
     //return a log after validating user input
     public DailyLog createLog() {
         LocalDate date = logView.getLogDatePicker().getValue();

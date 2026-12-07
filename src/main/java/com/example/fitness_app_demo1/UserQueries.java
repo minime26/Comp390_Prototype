@@ -38,18 +38,22 @@ public class UserQueries {
     private  static String  UPDATE_USER_WEIGHT = """
                 UPDATE users
                 SET current_weight = ?
-                Where user_id = ? COLLATE NOCASE
+                WHERE user_id = ? COLLATE NOCASE
            """;
 
-    public static void updateCurrentWeight(Connection c, User user, double current_weight) throws SQLException {
-        String username = user.getUserName().trim();
+    private static String VALIDATE_RECOVERY_ANSWERS = """
+                    SELECT sec_ans1, sec_ans2, sec_ans3
+                    FROM users
+                    WHERE user_id = ? COLLATE NOCASE
+            """;
 
-        try (PreparedStatement ps = c.prepareStatement(UPDATE_USER_WEIGHT)) {
-            ps.setDouble(1, current_weight);
-            ps.setString(2, username);
-            ps.executeUpdate();
-        }
-    }
+    public static String UPDATE_PASSWORD = """
+                UPDATE users
+                SET pass = ?
+                WHERE user_id = ? COLLATE NOCASE
+            """;
+
+
 
 
     public static void insertUser(Connection c, String username, LocalDate regDate, String gender,
@@ -158,6 +162,16 @@ public class UserQueries {
         }
     }
 
+    public static boolean updatePassword(Connection c, String username, String password) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(UPDATE_PASSWORD)) {
+            ps.setString(1, password);
+            ps.setString(2, username.trim());
+
+            int match = ps.executeUpdate();
+            return match != 0;
+        }
+    }
+
     //validate password
     public static boolean validatePass(Connection c, String username,
                                        String password) throws SQLException {
@@ -181,7 +195,37 @@ public class UserQueries {
         return s.trim().toLowerCase();
     }
 
+    public static void updateCurrentWeight(Connection c, User user, double current_weight) throws SQLException {
+        String username = user.getUserName().trim();
 
+        try (PreparedStatement ps = c.prepareStatement(UPDATE_USER_WEIGHT)) {
+            ps.setDouble(1, current_weight);
+            ps.setString(2, username);
+            ps.executeUpdate();
+        }
+    }
+
+    public static boolean validateRecoveryAns(Connection c, String username,
+                                              String a1, String a2, String a3) throws SQLException{
+
+        if (!isCurrentUser(c, username)) return false;
+
+        try (PreparedStatement ps = c.prepareStatement(VALIDATE_RECOVERY_ANSWERS)) {
+            ps.setString(1, username.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return false;
+                String userAnswer1 = rs.getString("sec_ans1");
+                String userAnswer2 = rs.getString("sec_ans2");
+                String userAnswer3 = rs.getString("sec_ans3");
+
+                return a1.equals(userAnswer1) && a2.equals(userAnswer2) &&
+                        a3.equals(userAnswer3);
+
+            }
+
+        }
+
+    }
 
 
 }
